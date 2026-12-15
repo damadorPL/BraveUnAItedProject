@@ -2,6 +2,7 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
+import crypto from "crypto";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -32,6 +33,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
+    env: {
+      JWT_SECRET: process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex"),
+    },
     include: ["src/**/*.test.{ts,tsx}", "server/**/*.test.{ts,tsx}"],
     exclude: ["node_modules", "dist", "dist-server", "e2e/**"],
   },

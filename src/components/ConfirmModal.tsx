@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { LucideIcon, AlertTriangle, Trash2, HelpCircle, X } from "lucide-react";
 
-export type ConfirmVariant = "danger" | "warning" | "info" | "primary";
+type ConfirmVariant = "danger" | "warning" | "info" | "primary";
 
 export interface ConfirmModalProps {
   isOpen: boolean;
@@ -98,6 +98,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             type="button"
             disabled={isLoading}
             onClick={onClose}
+            aria-label="Zamknij okno potwierdzenia"
             className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg transition-colors disabled:opacity-40"
           >
             <X className="w-4 h-4" />

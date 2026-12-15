@@ -2,20 +2,28 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { AuthenticatedRequestUser, JWTPayload } from "../types.js";
 
-export const JWT_SECRET = process.env.JWT_SECRET || "brave-synapsis-jwt-secret-key-2026-unAIted";
-export const JWT_EXPIRES_IN = "24h";
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET environment variable is required");
+  }
+  return secret;
+}
+
+const JWT_EXPIRES_IN = "24h";
 
 export interface AuthenticatedRequest extends Request {
   user?: AuthenticatedRequestUser;
 }
 
 export function generateJWT(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
 }
 
 export function verifyJWT(token: string): JWTPayload | null {
+  const secret = getJwtSecret();
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+    return jwt.verify(token, secret) as JWTPayload;
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 import crypto from "crypto";
 
-export interface AttachmentTicket {
+interface AttachmentTicket {
   nonce: string;
   attachmentId: string;
   userId?: string;
@@ -11,7 +11,7 @@ export interface AttachmentTicket {
 const tickets = new Map<string, AttachmentTicket>();
 
 // Default ticket time-to-live: 60 seconds
-export const DEFAULT_TICKET_TTL_SECONDS = 60;
+const DEFAULT_TICKET_TTL_SECONDS = 60;
 
 /**
  * Creates a cryptographically secure single-use ticket (nonce)
@@ -75,7 +75,7 @@ export function consumeAttachmentTicket(nonce: string, attachmentId: string): bo
 /**
  * Periodically cleans up expired tickets from memory.
  */
-export function cleanupExpiredTickets(): void {
+function cleanupExpiredTickets(): void {
   const now = Date.now();
   for (const [nonce, record] of tickets.entries()) {
     if (now > record.expiresAt) {
@@ -87,6 +87,6 @@ export function cleanupExpiredTickets(): void {
 /**
  * Helper for test isolation to clear all stored tickets.
  */
-export function _resetTicketStore(): void {
+function _resetTicketStore(): void {
   tickets.clear();
 }

@@ -4,11 +4,11 @@ import { INITIAL_CALLERS, INITIAL_RECORDS, INITIAL_SPECIALISTS } from "../data/s
 import { idbSet } from "./indexedDbStorage";
 
 
-export const CALLERS_KEY = "unaited_pfron_callers_v1";
-export const RECORDS_KEY = "unaited_pfron_records_v1";
-export const SPECIALISTS_KEY = "unaited_pfron_specialists_v1";
-export const SESSION_KEY = "unaited_pfron_session_v1";
-export const PASSWORDS_KEY = "unaited_pfron_passwords_v1";
+const CALLERS_KEY = "unaited_pfron_callers_v1";
+const RECORDS_KEY = "unaited_pfron_records_v1";
+const SPECIALISTS_KEY = "unaited_pfron_specialists_v1";
+const SESSION_KEY = "unaited_pfron_session_v1";
+const PASSWORDS_KEY = "unaited_pfron_passwords_v1";
 
 // Remove Polish diacritics including ł/Ł for ultra-tolerant fuzzy search
 export function normalizeText(str: string): string {
@@ -140,7 +140,7 @@ export function clearSession(): void {
 // In-memory hash overrides set via reset (specialist ID -> hash); avoids cleartext localStorage persistence
 const memoryPasswordOverrides = new Map<string, string>();
 
-export function loadPasswordOverrides(): Record<string, string> {
+function loadPasswordOverrides(): Record<string, string> {
   return Object.fromEntries(memoryPasswordOverrides.entries());
 }
 

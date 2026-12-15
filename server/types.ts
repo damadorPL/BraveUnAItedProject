@@ -13,9 +13,9 @@ export type {
   CallRecord,
   Specialist,
   RecordEditLog,
-  EmailNotification,
-  GuidanceType,
-  Voivodeship,
+  
+  
+  
 };
 
 export type DatabaseEngine = "sqlite" | "postgres";
@@ -54,7 +54,7 @@ export interface AdminOverviewStats {
   recentAuditLogs: RecordEditLog[];
 }
 
-export interface MergeCallersPayload {
+interface MergeCallersPayload {
   sourceCallerId: string;
   targetCallerId: string;
   customMergedData?: Partial<Caller>;

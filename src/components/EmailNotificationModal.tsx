@@ -33,6 +33,7 @@ export const EmailNotificationModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveEmailModal(null)}
+            aria-label="Zamknij podgląd powiadomienia"
             className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-[#3E3A37] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

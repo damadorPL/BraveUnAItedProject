@@ -11,14 +11,14 @@ export const GUIDANCE_TYPE_LABELS: Record<GuidanceType, string> = {
   "inne": "Inne",
 };
 
-export interface GuidanceStatsRow {
+interface GuidanceStatsRow {
   type: GuidanceType;
   label: string;
   count: number;
   percent: number;
 }
 
-export interface VoivodeshipStatsRow {
+interface VoivodeshipStatsRow {
   name: string;
   count: number;
   percent: number;

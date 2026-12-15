@@ -101,12 +101,17 @@ adminRouter.put("/specialists/:id", validateBody(updateSpecialistSchema), async 
       return;
     }
 
+    const body = req.body;
     const updatedSpec: Specialist = {
-      ...existing,
-      ...req.body,
       id,
-      email: (req.body.email || existing.email).trim().toLowerCase(),
-      isAdmin: req.body.isAdmin !== undefined ? Boolean(req.body.isAdmin) : existing.isAdmin,
+      name: body.name ?? existing.name,
+      email: (body.email ?? existing.email).trim().toLowerCase(),
+      title: body.title ?? existing.title,
+      role: body.role ?? existing.role,
+      guidanceType: body.guidanceType ?? existing.guidanceType,
+      avatarBg: body.avatarBg ?? existing.avatarBg,
+      avatarUrl: body.avatarUrl !== undefined ? body.avatarUrl : existing.avatarUrl,
+      isAdmin: body.isAdmin !== undefined ? Boolean(body.isAdmin) : existing.isAdmin,
     };
 
     const saved = await adapter.updateSpecialist(updatedSpec);

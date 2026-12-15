@@ -1,6 +1,6 @@
 import { normalizeText } from "./storage";
 
-export type MatchConfidence = "exact" | "auto" | "uncertain" | "none";
+type MatchConfidence = "exact" | "auto" | "uncertain" | "none";
 
 export interface DictionaryMatch {
   value: string;

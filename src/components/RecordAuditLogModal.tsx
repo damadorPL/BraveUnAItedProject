@@ -47,6 +47,7 @@ export const RecordAuditLogModal: React.FC<Props> = ({ record, onClose }) => {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Zamknij historię zmian"
             className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-[#3E3A37] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

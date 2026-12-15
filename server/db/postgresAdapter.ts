@@ -709,8 +709,10 @@ export class PostgresAdapter implements DatabaseAdapter {
   }> {
     if (!this.pool) throw new Error("PG pool not open");
 
-    const sourceCaller = await this.getCallerById(sourceCallerId);
-    const targetCaller = await this.getCallerById(targetCallerId);
+    const [sourceCaller, targetCaller] = await Promise.all([
+      this.getCallerById(sourceCallerId),
+      this.getCallerById(targetCallerId),
+    ]);
     if (!sourceCaller || !targetCaller) {
       throw new Error("Source or target caller not found");
     }

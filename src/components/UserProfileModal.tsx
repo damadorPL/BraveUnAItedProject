@@ -10,47 +10,163 @@ interface UserProfileModalProps {
   onClose: () => void;
 }
 
-export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onClose }) => {
-  const { updateSpecialist } = useApp();
-  const currentSpecialist = useCurrentSpecialist();
+const AVATAR_COLOR_OPTIONS = [
+  { label: "Bursztynowy (Synapsis)", class: "bg-amber-600" },
+  { label: "Morski turkus", class: "bg-teal-600" },
+  { label: "Błękitny", class: "bg-blue-600" },
+  { label: "Granatowy", class: "bg-indigo-600" },
+  { label: "Fioletowy", class: "bg-purple-600" },
+  { label: "Szmaragdowy", class: "bg-emerald-600" },
+  { label: "Grafitowy", class: "bg-slate-700" },
+];
 
-  const [name, setName] = useState(currentSpecialist?.name || "");
-  const [email, setEmail] = useState(currentSpecialist?.email || "");
-  const [title, setTitle] = useState(currentSpecialist?.title || "");
-  const [role, setRole] = useState(currentSpecialist?.role || "");
-  const [guidanceType, setGuidanceType] = useState<GuidanceType>(currentSpecialist?.guidanceType || "prawno-obywatelskie");
-  const [avatarBg, setAvatarBg] = useState(currentSpecialist?.avatarBg || "bg-blue-600");
-  const [avatarUrl, setAvatarUrl] = useState(currentSpecialist?.avatarUrl || "");
+interface UserProfileAvatarSectionProps {
+  displayName: string;
+  avatarBg: string;
+  avatarUrl: string;
+  avatarError: string | null;
+  onSelectAvatarBg: (bg: string) => void;
+  onAvatarFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemoveAvatar: () => void;
+}
+
+const UserProfileAvatarSection: React.FC<UserProfileAvatarSectionProps> = ({
+  displayName,
+  avatarBg,
+  avatarUrl,
+  avatarError,
+  onSelectAvatarBg,
+  onAvatarFileChange,
+  onRemoveAvatar,
+}) => {
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <>
+      <div>
+        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+          <Camera className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <span>Zdjęcie profilowe (awatar)</span>
+        </label>
+        <div className="flex items-center gap-3">
+          <SpecialistAvatar
+            name={displayName}
+            avatarBg={avatarBg}
+            avatarUrl={avatarUrl || undefined}
+            className="w-14 h-14 rounded-2xl text-base font-black shrink-0 shadow-sm"
+          />
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="px-3 py-1.5 bg-slate-100 dark:bg-[#2C2927] hover:bg-slate-200 dark:hover:bg-[#383431] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{avatarUrl ? "Zmień zdjęcie" : "Wgraj zdjęcie"}</span>
+              </button>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  onClick={onRemoveAvatar}
+                  className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Usuń zdjęcie</span>
+                </button>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+              JPG, PNG lub WEBP do 5 MB. Zdjęcie zostanie wykadrowane do kwadratu.
+            </p>
+          </div>
+          <input
+            ref={avatarInputRef}
+            type="file"
+            accept="image/*"
+            onChange={onAvatarFileChange}
+            className="hidden"
+            aria-label="Wybierz plik ze zdjęciem profilowym"
+          />
+        </div>
+        {avatarError && (
+          <p className="mt-1.5 text-[11px] font-bold text-rose-700 dark:text-rose-300" role="alert">
+            {avatarError}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+          <Palette className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <span>Kolor identyfikatora / awatara (gdy brak zdjęcia)</span>
+        </label>
+        <div className="flex items-center gap-2 flex-wrap">
+          {AVATAR_COLOR_OPTIONS.map((opt) => (
+            <button
+              key={opt.class}
+              type="button"
+              onClick={() => onSelectAvatarBg(opt.class)}
+              className={`w-7 h-7 rounded-xl ${opt.class} flex items-center justify-center transition-all cursor-pointer ${
+                avatarBg === opt.class
+                  ? "ring-2 ring-offset-2 ring-[#FFB200] scale-110 shadow-sm"
+                  : "opacity-75 hover:opacity-100"
+              }`}
+              title={opt.label}
+            >
+              {avatarBg === opt.class && <Check className="w-3.5 h-3.5 text-white" />}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+};
+
+function getProfileDefaults(specialist: Specialist | null | undefined) {
+  return {
+    name: specialist?.name || "",
+    email: specialist?.email || "",
+    title: specialist?.title || "",
+    role: specialist?.role || "",
+    guidanceType: (specialist?.guidanceType || "prawno-obywatelskie") as GuidanceType,
+    avatarBg: specialist?.avatarBg || "bg-blue-600",
+    avatarUrl: specialist?.avatarUrl || "",
+  };
+}
+
+function useUserProfileForm(
+  isOpen: boolean,
+  currentSpecialist: Specialist,
+  updateSpecialist: (s: Specialist) => void,
+  onClose: () => void
+) {
+  const initial = getProfileDefaults(currentSpecialist);
+  const [name, setName] = useState(initial.name);
+  const [email, setEmail] = useState(initial.email);
+  const [title, setTitle] = useState(initial.title);
+  const [role, setRole] = useState(initial.role);
+  const [guidanceType, setGuidanceType] = useState<GuidanceType>(initial.guidanceType);
+  const [avatarBg, setAvatarBg] = useState(initial.avatarBg);
+  const [avatarUrl, setAvatarUrl] = useState(initial.avatarUrl);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [savedSuccess, setSavedSuccess] = useState(false);
-  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   if (prevIsOpen !== isOpen) {
     setPrevIsOpen(isOpen);
     if (isOpen && currentSpecialist) {
-      setName(currentSpecialist.name || "");
-      setEmail(currentSpecialist.email || "");
-      setTitle(currentSpecialist.title || "");
-      setRole(currentSpecialist.role || "");
-      setGuidanceType(currentSpecialist.guidanceType || "prawno-obywatelskie");
-      setAvatarBg(currentSpecialist.avatarBg || "bg-blue-600");
-      setAvatarUrl(currentSpecialist.avatarUrl || "");
+      const next = getProfileDefaults(currentSpecialist);
+      setName(next.name);
+      setEmail(next.email);
+      setTitle(next.title);
+      setRole(next.role);
+      setGuidanceType(next.guidanceType);
+      setAvatarBg(next.avatarBg);
+      setAvatarUrl(next.avatarUrl);
       setAvatarError(null);
     }
   }
-
-  if (!isOpen) return null;
-
-  const colorOptions = [
-    { label: "Bursztynowy (Synapsis)", class: "bg-amber-600" },
-    { label: "Morski turkus", class: "bg-teal-600" },
-    { label: "Błękitny", class: "bg-blue-600" },
-    { label: "Granatowy", class: "bg-indigo-600" },
-    { label: "Fioletowy", class: "bg-purple-600" },
-    { label: "Szmaragdowy", class: "bg-emerald-600" },
-    { label: "Grafitowy", class: "bg-slate-700" },
-  ];
 
   const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -75,7 +191,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
 
-    const updated: Specialist = {
+    updateSpecialist({
       ...currentSpecialist,
       name: name.trim(),
       email: email.trim().toLowerCase(),
@@ -84,9 +200,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
       guidanceType,
       avatarBg,
       avatarUrl: avatarUrl || undefined,
-    };
-
-    updateSpecialist(updated);
+    });
     setSavedSuccess(true);
     setTimeout(() => {
       setSavedSuccess(false);
@@ -94,13 +208,27 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     }, 900);
   };
 
+  return {
+    name, setName, email, setEmail, title, setTitle, role, setRole,
+    guidanceType, setGuidanceType, avatarBg, setAvatarBg,
+    avatarUrl, setAvatarUrl, avatarError, setAvatarError,
+    savedSuccess, handleAvatarFileChange, handleSubmit,
+  };
+}
+
+export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onClose }) => {
+  const { updateSpecialist } = useApp();
+  const currentSpecialist = useCurrentSpecialist();
+  const form = useUserProfileForm(isOpen, currentSpecialist, updateSpecialist, onClose);
+
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-white dark:bg-[#1E1C1A] rounded-3xl shadow-2xl border border-slate-200 dark:border-[#383431] w-full max-w-lg overflow-hidden flex flex-col my-8"
       >
-        {/* Header */}
         <div className="bg-[#2D2A28] px-6 py-4 flex items-center justify-between text-white border-b border-[#3E3A37]">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-[#FFB200] text-[#2D2A28] flex items-center justify-center font-bold shadow-sm">
@@ -124,15 +252,15 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
           <button
             type="button"
             onClick={onClose}
+            aria-label="Zamknij profil użytkownika"
             className="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-[#3E3A37] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {savedSuccess && (
+        <form onSubmit={form.handleSubmit} className="p-6 space-y-4">
+          {form.savedSuccess && (
             <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 animate-in fade-in">
               <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Profil i adres e-mail zostały pomyślnie zaktualizowane!</span>
@@ -148,8 +276,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
               <input
                 type="text"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={form.name}
+                onChange={(e) => form.setName(e.target.value)}
                 placeholder="np. mgr Anna Kowalska"
                 className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200]"
               />
@@ -165,8 +293,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
               <input
                 type="email"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={form.email}
+                onChange={(e) => form.setEmail(e.target.value)}
                 placeholder="np. imie.nazwisko@synapsis.org.pl"
                 className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200]"
               />
@@ -185,8 +313,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
                 <Award className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-3 pointer-events-none" />
                 <input
                   type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  value={form.title}
+                  onChange={(e) => form.setTitle(e.target.value)}
                   placeholder="np. Psycholog / Prawnik"
                   className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200]"
                 />
@@ -201,8 +329,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
                 <Briefcase className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-3 pointer-events-none" />
                 <input
                   type="text"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
+                  value={form.role}
+                  onChange={(e) => form.setRole(e.target.value)}
                   placeholder="np. Psycholog dziecięcy"
                   className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200]"
                 />
@@ -211,12 +339,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+            <label htmlFor="user-profile-guidance" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
               Główny rodzaj poradnictwa
             </label>
             <select
-              value={guidanceType}
-              onChange={(e) => setGuidanceType(e.target.value as GuidanceType)}
+              id="user-profile-guidance"
+              value={form.guidanceType}
+              onChange={(e) => form.setGuidanceType(e.target.value as GuidanceType)}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-[#141312] border border-slate-200 dark:border-[#383431] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200]"
             >
               {GUIDANCE_TYPES.map((gt) => (
@@ -227,85 +356,18 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
-              <Camera className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-              <span>Zdjęcie profilowe (awatar)</span>
-            </label>
-            <div className="flex items-center gap-3">
-              <SpecialistAvatar
-                name={name || currentSpecialist.name}
-                avatarBg={avatarBg}
-                avatarUrl={avatarUrl || undefined}
-                className="w-14 h-14 rounded-2xl text-base font-black shrink-0 shadow-sm"
-              />
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => avatarInputRef.current?.click()}
-                    className="px-3 py-1.5 bg-slate-100 dark:bg-[#2C2927] hover:bg-slate-200 dark:hover:bg-[#383431] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{avatarUrl ? "Zmień zdjęcie" : "Wgraj zdjęcie"}</span>
-                  </button>
-                  {avatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAvatarUrl("");
-                        setAvatarError(null);
-                      }}
-                      className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Usuń zdjęcie</span>
-                    </button>
-                  )}
-                </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  JPG, PNG lub WEBP do 5 MB. Zdjęcie zostanie wykadrowane do kwadratu.
-                </p>
-              </div>
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarFileChange}
-                className="hidden"
-                aria-label="Wybierz plik ze zdjęciem profilowym"
-              />
-            </div>
-            {avatarError && (
-              <p className="mt-1.5 text-[11px] font-bold text-rose-700 dark:text-rose-300" role="alert">
-                {avatarError}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
-              <Palette className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-              <span>Kolor identyfikatora / awatara (gdy brak zdjęcia)</span>
-            </label>
-            <div className="flex items-center gap-2 flex-wrap">
-              {colorOptions.map((opt) => (
-                <button
-                  key={opt.class}
-                  type="button"
-                  onClick={() => setAvatarBg(opt.class)}
-                  className={`w-7 h-7 rounded-xl ${opt.class} flex items-center justify-center transition-all cursor-pointer ${
-                    avatarBg === opt.class
-                      ? "ring-2 ring-offset-2 ring-[#FFB200] scale-110 shadow-sm"
-                      : "opacity-75 hover:opacity-100"
-                  }`}
-                  title={opt.label}
-                >
-                  {avatarBg === opt.class && <Check className="w-3.5 h-3.5 text-white" />}
-                </button>
-              ))}
-            </div>
-          </div>
+          <UserProfileAvatarSection
+            displayName={form.name || currentSpecialist.name}
+            avatarBg={form.avatarBg}
+            avatarUrl={form.avatarUrl}
+            avatarError={form.avatarError}
+            onSelectAvatarBg={form.setAvatarBg}
+            onAvatarFileChange={form.handleAvatarFileChange}
+            onRemoveAvatar={() => {
+              form.setAvatarUrl("");
+              form.setAvatarError(null);
+            }}
+          />
 
           <div className="pt-4 border-t border-slate-200 dark:border-[#2C2927] flex items-center justify-end space-x-2">
             <button

@@ -39,7 +39,7 @@ export function formatFileSize(bytes: number): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
 }
 
-export function readFileAsDataUrl(file: File): Promise<string> {
+function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
@@ -49,7 +49,7 @@ export function readFileAsDataUrl(file: File): Promise<string> {
 }
 
 export const AVATAR_MAX_FILE_SIZE = 5 * 1024 * 1024;
-export const AVATAR_DIMENSION = 256;
+const AVATAR_DIMENSION = 256;
 
 // Returns an error message or null if file is valid for an avatar.
 export function validateAvatarFile(file: { type: string; size: number }): string | null {

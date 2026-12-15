@@ -25,6 +25,45 @@ import { Link } from "react-router-dom";
 
 type AdminTab = "overview" | "reports" | "specialists" | "handoff" | "merge" | "import" | "audit" | "database";
 
+interface AdminTabItem {
+  id: AdminTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconClass?: string;
+}
+
+const ADMIN_TABS: AdminTabItem[] = [
+  { id: "overview", label: "Pulpit główny", icon: LayoutDashboard },
+  { id: "reports", label: "Raporty PFRON i analityka", icon: BarChart3, iconClass: "text-indigo-500" },
+  { id: "specialists", label: "Specjaliści i role", icon: Users },
+  { id: "handoff", label: "Przekazane konsultacje", icon: Inbox, iconClass: "text-amber-500" },
+  { id: "merge", label: "Scalanie duplikatów", icon: GitMerge },
+  { id: "import", label: "Import z pliku Excel", icon: FileSpreadsheet, iconClass: "text-emerald-500" },
+  { id: "audit", label: "Dziennik zmian", icon: Activity },
+  { id: "database", label: "Baza danych i silnik", icon: Database },
+];
+
+function renderAdminTabContent(activeTab: AdminTab, onSelectTab: (tab: AdminTab) => void): React.ReactNode {
+  switch (activeTab) {
+    case "overview":
+      return <AdminOverviewTab onSelectTab={(tab) => onSelectTab(tab as AdminTab)} />;
+    case "reports":
+      return <AdminReportsTab />;
+    case "specialists":
+      return <AdminSpecialistsTab />;
+    case "handoff":
+      return <AdminHandoffTab />;
+    case "merge":
+      return <AdminMergeTab />;
+    case "import":
+      return <AdminImportTab />;
+    case "audit":
+      return <AdminAuditLogsTab />;
+    case "database":
+      return <AdminDatabaseTab />;
+  }
+}
+
 export const AdminDashboard: React.FC = () => {
   const { records } = useApp();
   const currentSpecialist = useCurrentSpecialist();
@@ -69,130 +108,37 @@ export const AdminDashboard: React.FC = () => {
         {/* Navigation Sidebar */}
         <aside className="lg:col-span-3 space-y-2">
           <div className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-3xl p-3 shadow-xs space-y-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab("overview")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "overview"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <LayoutDashboard className="w-4 h-4 shrink-0" />
-              <span>Pulpit główny</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("reports")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "reports"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <BarChart3 className="w-4 h-4 shrink-0 text-indigo-500" />
-              <span>Raporty PFRON i analityka</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("specialists")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "specialists"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Users className="w-4 h-4 shrink-0" />
-              <span>Specjaliści i role</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("handoff")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "handoff"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Inbox className="w-4 h-4 shrink-0 text-amber-500" />
-              <div className="flex items-center justify-between flex-1">
-                <span>Przekazane konsultacje</span>
-                {pendingHandoffsCount > 0 && (
-                  <span className="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-[#FFDF06] font-black px-2 py-0.2 rounded-full border border-amber-300 dark:border-amber-700/80">
-                    {pendingHandoffsCount}
-                  </span>
+            {ADMIN_TABS.map(({ id, label, icon: Icon, iconClass }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === id
+                    ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${iconClass ?? ""}`} />
+                {id === "handoff" ? (
+                  <div className="flex items-center justify-between flex-1">
+                    <span>{label}</span>
+                    {pendingHandoffsCount > 0 && (
+                      <span className="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-[#FFDF06] font-black px-2 py-0.2 rounded-full border border-amber-300 dark:border-amber-700/80">
+                        {pendingHandoffsCount}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <span>{label}</span>
                 )}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("merge")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "merge"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <GitMerge className="w-4 h-4 shrink-0" />
-              <span>Scalanie duplikatów</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("import")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "import"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <FileSpreadsheet className="w-4 h-4 shrink-0 text-emerald-500" />
-              <span>Import z pliku Excel</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("audit")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "audit"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Activity className="w-4 h-4 shrink-0" />
-              <span>Dziennik zmian</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("database")}
-              className={`w-full flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "database"
-                  ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Database className="w-4 h-4 shrink-0" />
-              <span>Baza danych i silnik</span>
-            </button>
+              </button>
+            ))}
           </div>
         </aside>
 
         {/* Tab Content Body */}
-        <div className="lg:col-span-9">
-          {activeTab === "overview" && <AdminOverviewTab onSelectTab={(tab) => setActiveTab(tab as AdminTab)} />}
-          {activeTab === "reports" && <AdminReportsTab />}
-          {activeTab === "specialists" && <AdminSpecialistsTab />}
-          {activeTab === "handoff" && <AdminHandoffTab />}
-          {activeTab === "merge" && <AdminMergeTab />}
-          {activeTab === "import" && <AdminImportTab />}
-          {activeTab === "audit" && <AdminAuditLogsTab />}
-          {activeTab === "database" && <AdminDatabaseTab />}
-        </div>
+        <div className="lg:col-span-9">{renderAdminTabContent(activeTab, setActiveTab)}</div>
       </div>
     </div>
   );

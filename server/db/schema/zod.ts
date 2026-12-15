@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const VOIVODESHIPS = [
+const VOIVODESHIPS = [
   "dolnośląskie",
   "kujawsko-pomorskie",
   "lubelskie",
@@ -20,7 +20,7 @@ export const VOIVODESHIPS = [
   "brak",
 ] as const;
 
-export const GUIDANCE_TYPES = [
+const GUIDANCE_TYPES = [
   "prawno-obywatelskie",
   "w zakresie psychologii i rehabilitacji społecznej",
   "Parent to Parent",
@@ -28,7 +28,7 @@ export const GUIDANCE_TYPES = [
   "inne",
 ] as const;
 
-export const BENEFICIARY_TYPES = [
+const BENEFICIARY_TYPES = [
   "rodzic",
   "opiekun",
   "osoba dorosła w spektrum",
@@ -174,9 +174,9 @@ export const dbConfigSchema = z.object({
   postgresUrl: z.string().optional(),
 });
 
-export type LoginInput = z.infer<typeof loginSchema>;
-export type CallerInput = z.infer<typeof callerSchema>;
-export type CallRecordInput = z.infer<typeof callRecordSchema>;
-export type SpecialistInput = z.infer<typeof specialistSchema>;
-export type MergeCallersInput = z.infer<typeof mergeCallersSchema>;
-export type DbConfigInput = z.infer<typeof dbConfigSchema>;
+type LoginInput = z.infer<typeof loginSchema>;
+type CallerInput = z.infer<typeof callerSchema>;
+type CallRecordInput = z.infer<typeof callRecordSchema>;
+type SpecialistInput = z.infer<typeof specialistSchema>;
+type MergeCallersInput = z.infer<typeof mergeCallersSchema>;
+type DbConfigInput = z.infer<typeof dbConfigSchema>;

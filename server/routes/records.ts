@@ -131,11 +131,32 @@ recordsRouter.put("/:id", validateBody(updateRecordSchema), async (req: Authenti
       return;
     }
 
+    const body = req.body;
     const updatedRecord: CallRecord = {
-      ...existing,
-      ...req.body,
       id,
+      callerId: body.callerId ?? existing.callerId,
+      callDate: body.callDate ?? existing.callDate,
+      specialistId: existing.specialistId,
+      specialistName: existing.specialistName,
+      specialistRole: existing.specialistRole,
+      contactTypes: body.contactTypes ?? existing.contactTypes,
+      subjectTargets: body.subjectTargets ?? existing.subjectTargets,
+      guidanceType: body.guidanceType ?? existing.guidanceType,
+      guidanceAreas: body.guidanceAreas ?? existing.guidanceAreas,
+      adviceDescription: body.adviceDescription ?? existing.adviceDescription,
+      notes: body.notes !== undefined ? body.notes : existing.notes,
+      referredTo: body.referredTo !== undefined ? body.referredTo : existing.referredTo,
+      referredSpecialistId:
+        body.referredSpecialistId !== undefined ? body.referredSpecialistId : existing.referredSpecialistId,
+      referredSpecialistEmail:
+        body.referredSpecialistEmail !== undefined ? body.referredSpecialistEmail : existing.referredSpecialistEmail,
+      referredNote: body.referredNote !== undefined ? body.referredNote : existing.referredNote,
+      referredStatus: body.referredStatus !== undefined ? body.referredStatus : existing.referredStatus,
+      attachments: body.attachments ?? existing.attachments,
+      durationMinutes: body.durationMinutes ?? existing.durationMinutes,
+      createdAt: existing.createdAt,
       updatedAt: new Date().toISOString(),
+      editLogs: existing.editLogs,
     };
 
     // If new edit log was passed in req.body.newEditLog, save it

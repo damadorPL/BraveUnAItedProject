@@ -78,11 +78,12 @@ export const CallRecordsFilter: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
         {/* Voivodeship Filter */}
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+          <label htmlFor="filter-voivodeship" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
             <MapPin className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             Województwo:
           </label>
           <select
+            id="filter-voivodeship"
             value={filterState.voivodeship}
             onChange={(e) => setFilterState((prev) => ({ ...prev, voivodeship: e.target.value }))}
             className="w-full bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl p-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-[#FFB200] focus:outline-none"
@@ -98,11 +99,12 @@ export const CallRecordsFilter: React.FC = () => {
 
         {/* Guidance Type Filter */}
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+          <label htmlFor="filter-guidance-type" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
             <Tag className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             Rodzaj poradnictwa:
           </label>
           <select
+            id="filter-guidance-type"
             value={filterState.guidanceType}
             onChange={(e) => handleGuidanceTypeChange(e.target.value)}
             className="w-full bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl p-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-[#FFB200] focus:outline-none"
@@ -118,11 +120,12 @@ export const CallRecordsFilter: React.FC = () => {
 
         {/* Guidance Area Filter (correlated with Guidance Type) */}
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+          <label htmlFor="filter-guidance-area" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
             <Crosshair className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             Obszar porady:
           </label>
           <select
+            id="filter-guidance-area"
             value={filterState.guidanceArea}
             onChange={(e) => setFilterState((prev) => ({ ...prev, guidanceArea: e.target.value }))}
             className="w-full bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl p-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-[#FFB200] focus:outline-none"
@@ -150,11 +153,12 @@ export const CallRecordsFilter: React.FC = () => {
 
         {/* Beneficiary Filter */}
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+          <label htmlFor="filter-beneficiary-type" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
             <Users className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             Kim jest beneficjent:
           </label>
           <select
+            id="filter-beneficiary-type"
             value={filterState.beneficiaryType}
             onChange={(e) => setFilterState((prev) => ({ ...prev, beneficiaryType: e.target.value }))}
             className="w-full bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl p-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-[#FFB200] focus:outline-none"
@@ -170,11 +174,12 @@ export const CallRecordsFilter: React.FC = () => {
 
         {/* Specialist Filter */}
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+          <label htmlFor="filter-specialist-id" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
             <UserCheck className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             Dyżurujący specjalista:
           </label>
           <select
+            id="filter-specialist-id"
             value={filterState.specialistId}
             onChange={(e) => setFilterState((prev) => ({ ...prev, specialistId: e.target.value }))}
             className="w-full bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl p-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-[#FFB200] focus:outline-none"

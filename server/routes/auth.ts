@@ -11,7 +11,7 @@ import { loginSchema, resetPasswordSchema } from "../db/schema/zod.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 
 export const authRouter = Router();
-export const DEMO_PASSWORD = "synapsis2026";
+const DEMO_PASSWORD = "synapsis2026";
 
 authRouter.use(authLimiter);
 

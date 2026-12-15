@@ -5,7 +5,7 @@ export const DEMO_PASSWORD = "synapsis2026";
 
 const TITLE_PREFIXES = ["dr", "mgr", "mec.", "mec", "lic.", "lic", "prof.", "prof"];
 
-export function normalizeEmail(email: string): string {
+function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
@@ -24,7 +24,7 @@ export function verifyDemoPassword(password: string): boolean {
 
 export const MIN_PASSWORD_LENGTH = 10;
 
-export interface PasswordRuleStatus {
+interface PasswordRuleStatus {
   key: string;
   label: string;
   passed: boolean;

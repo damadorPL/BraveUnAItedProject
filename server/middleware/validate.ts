@@ -23,7 +23,7 @@ export function validateBody<T>(schema: ZodType<T>) {
   };
 }
 
-export function validateQuery<T>(schema: ZodType<T>) {
+function validateQuery<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
       req.query = schema.parse(req.query) as any;

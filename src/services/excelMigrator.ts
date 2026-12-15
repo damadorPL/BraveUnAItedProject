@@ -31,14 +31,14 @@ const DUPLICATE_NAME_MAX_DISTANCE = 2;
 // Result types
 // ---------------------------------------------------------------------------
 
-export interface ReviewTarget {
+interface ReviewTarget {
   entity: "caller" | "record";
   entityId: string;
   field: string;
   multiIndex?: number;
 }
 
-export interface ValueReview {
+interface ValueReview {
   id: string;
   rowNumber: number;
   fieldLabel: string;
@@ -49,7 +49,7 @@ export interface ValueReview {
   target: ReviewTarget;
 }
 
-export interface DuplicateReview {
+interface DuplicateReview {
   id: string;
   newCallerId: string;
   newCallerName: string;
@@ -58,19 +58,19 @@ export interface DuplicateReview {
   rowNumbers: number[];
 }
 
-export interface SkippedRow {
+interface SkippedRow {
   rowNumber: number;
   reasons: string[];
 }
 
-export interface AutoCorrection {
+interface AutoCorrection {
   rowNumber: number;
   fieldLabel: string;
   from: string;
   to: string;
 }
 
-export interface ImportPreviewRow {
+interface ImportPreviewRow {
   callerName: string;
   voivodeship: string;
   guidanceType: string;

@@ -2,7 +2,7 @@ import path from "path";
 import fs from "fs";
 import crypto from "crypto";
 
-export function getAttachmentsDir(): string {
+function getAttachmentsDir(): string {
   const customDir = process.env.ATTACHMENTS_DIR;
   if (customDir) {
     return path.resolve(customDir);
@@ -18,9 +18,9 @@ export function initAttachmentStorage(): string {
   return dir;
 }
 
-export type AttachmentType = "pdf" | "image" | "excel" | "text" | "other";
+type AttachmentType = "pdf" | "image" | "excel" | "text" | "other";
 
-export function detectAttachmentType(fileName: string, mimeType?: string): AttachmentType {
+function detectAttachmentType(fileName: string, mimeType?: string): AttachmentType {
   const ext = fileName.split(".").pop()?.toLowerCase() || "";
   const mime = (mimeType || "").toLowerCase();
 

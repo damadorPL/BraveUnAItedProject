@@ -87,10 +87,20 @@ callersRouter.put("/:id", validateBody(updateCallerSchema), async (req: Authenti
       return;
     }
 
+    const body = req.body;
     const updatedCaller: Caller = {
-      ...existing,
-      ...req.body,
       id,
+      firstName: body.firstName ?? existing.firstName,
+      lastName: body.lastName ?? existing.lastName,
+      phoneNumber: body.phoneNumber ?? existing.phoneNumber,
+      voivodeship: body.voivodeship ?? existing.voivodeship,
+      city: body.city ?? existing.city,
+      beneficiaryTypes: body.beneficiaryTypes ?? existing.beneficiaryTypes,
+      hasDisabilityCertificate: body.hasDisabilityCertificate ?? existing.hasDisabilityCertificate,
+      disabilityDegree: body.disabilityDegree !== undefined ? body.disabilityDegree : existing.disabilityDegree,
+      tags: body.tags ?? existing.tags,
+      attachments: body.attachments ?? existing.attachments,
+      createdAt: existing.createdAt,
       updatedAt: new Date().toISOString(),
     };
 

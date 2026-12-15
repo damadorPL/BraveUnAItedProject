@@ -2,9 +2,9 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from "lucide-react";
 import { randomIdSuffix } from "../utils/random";
 
-export type ToastType = "success" | "error" | "info" | "warning";
+type ToastType = "success" | "error" | "info" | "warning";
 
-export interface ToastItem {
+interface ToastItem {
   id: string;
   message: string;
   type: ToastType;

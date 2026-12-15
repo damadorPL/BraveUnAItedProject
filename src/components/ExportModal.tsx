@@ -59,7 +59,9 @@ export const ExportModal: React.FC = () => {
           </div>
 
           <button
+            type="button"
             onClick={() => setIsExportModalOpen(false)}
+            aria-label="Zamknij okno eksportu"
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#3E3A37] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

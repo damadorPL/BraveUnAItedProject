@@ -136,6 +136,7 @@ export const ReferralSelector: React.FC<Props> = ({
                 setIsOpen((prev) => !prev);
                 inputRef.current?.focus();
               }}
+              aria-label={isOpen ? "Zwiń listę specjalistów" : "Rozwiń listę specjalistów"}
               className="absolute right-2.5 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
             >
               <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
