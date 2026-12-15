@@ -82,14 +82,15 @@ export const ExportModal: React.FC = () => {
 
           {/* Anonymization Choice */}
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-2">
+            <span id="export-anonymization-label" className="block font-bold text-slate-700 dark:text-slate-200 mb-2">
               Tryb bezpieczeństwa danych (RODO / PFRON):
-            </label>
+            </span>
 
-            <div className="space-y-2.5">
-              <div
+            <div role="group" aria-labelledby="export-anonymization-label" className="space-y-2.5">
+              <button
+                type="button"
                 onClick={() => setAnonymized(true)}
-                className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start space-x-3 ${
+                className={`w-full text-left p-3.5 rounded-2xl border cursor-pointer transition-[background-color,box-shadow] flex items-start space-x-3 ${
                   anonymized
                     ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700/60 ring-2 ring-emerald-500/20"
                     : "bg-slate-50 dark:bg-[#141312] border-slate-200 dark:border-[#383431] hover:bg-slate-100 dark:hover:bg-[#2A2724]"
@@ -109,11 +110,12 @@ export const ExportModal: React.FC = () => {
                     Usuwa imiona, nazwiska, telefony i miejscowość; z opisu porady wycina numery, adresy e-mail i nazwiska z bazy. Zastępuje dane anonimowymi kodami spraw (DZWON-XXXXXX). Zachowuje województwo, kategorię i czas trwania.
                   </p>
                 </div>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
                 onClick={() => setAnonymized(false)}
-                className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start space-x-3 ${
+                className={`w-full text-left p-3.5 rounded-2xl border cursor-pointer transition-[background-color,box-shadow] flex items-start space-x-3 ${
                   !anonymized
                     ? "bg-amber-50/70 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700/60 ring-2 ring-amber-500/20"
                     : "bg-slate-50 dark:bg-[#141312] border-slate-200 dark:border-[#383431] hover:bg-slate-100 dark:hover:bg-[#2A2724]"
@@ -130,20 +132,20 @@ export const ExportModal: React.FC = () => {
                     Zawiera pełne imiona, nazwiska, numery telefonów oraz notatki wewnętrzne. Dostępne wyłącznie dla upoważnionych pracowników.
                   </p>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
 
           {/* Format Choice */}
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-2">
+            <span id="export-format-label" className="block font-bold text-slate-700 dark:text-slate-200 mb-2">
               Format pliku:
-            </label>
-            <div className="grid grid-cols-2 gap-3">
+            </span>
+            <div role="group" aria-labelledby="export-format-label" className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setFormat("csv")}
-                className={`p-3 rounded-xl border font-bold text-xs flex items-center justify-center space-x-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-xl border font-bold text-xs flex items-center justify-center space-x-2 transition-[background-color,box-shadow] cursor-pointer ${
                   format === "csv"
                     ? "bg-[#2D2A28] dark:bg-[#FFB200] text-[#FFB200] dark:text-[#2D2A28] border-[#2D2A28] dark:border-[#FFB200] shadow-sm"
                     : "bg-slate-50 dark:bg-[#141312] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#383431] hover:bg-slate-100 dark:hover:bg-[#2A2724]"
@@ -156,7 +158,7 @@ export const ExportModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFormat("xlsx")}
-                className={`p-3 rounded-xl border font-bold text-xs flex items-center justify-center space-x-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-xl border font-bold text-xs flex items-center justify-center space-x-2 transition-[background-color,box-shadow] cursor-pointer ${
                   format === "xlsx"
                     ? "bg-[#2D2A28] dark:bg-[#FFB200] text-[#FFB200] dark:text-[#2D2A28] border-[#2D2A28] dark:border-[#FFB200] shadow-sm"
                     : "bg-slate-50 dark:bg-[#141312] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#383431] hover:bg-slate-100 dark:hover:bg-[#2A2724]"
@@ -187,7 +189,7 @@ export const ExportModal: React.FC = () => {
             <button
               type="button"
               onClick={handleExport}
-              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-[background-color,box-shadow] flex items-center space-x-1.5 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Pobierz plik</span>

@@ -9,12 +9,12 @@ import { INITIAL_SPECIALISTS } from "../data/sampleData";
 import { api } from "../services/api";
 import { Specialist } from "../types";
 import { PasswordResetModal } from "./PasswordResetModal";
+import { RecognizedSpecialistBadge } from "./RecognizedSpecialistBadge";
 import { SpecialistAvatar } from "./SpecialistAvatar";
 import {
   Eye,
   EyeOff,
   ShieldCheck,
-  UserCheck,
   AlertCircle,
   CheckCircle2,
   LogIn,
@@ -29,37 +29,6 @@ function resolvePostLoginPath(from: string, isAdmin: boolean): string {
   if (!isAdmin && from.startsWith("/admin")) return "/search";
   return from;
 }
-
-const RecognizedAccountBadge: React.FC<{ recognized: ReturnType<typeof findSpecialistByEmail> }> = ({ recognized }) => {
-  if (!recognized) return null;
-  return (
-    <div
-      className="mt-2 flex items-center space-x-3 bg-[#E6F3F3] border border-[#296B6E]/25 rounded-xl px-3 py-2 animate-in fade-in"
-      role="status"
-    >
-      <SpecialistAvatar
-        name={recognized.name}
-        avatarBg={recognized.avatarBg}
-        avatarUrl={recognized.avatarUrl}
-        className="w-9 h-9 rounded-full text-xs font-black shrink-0"
-      />
-      <div className="min-w-0">
-        <div className="text-xs font-bold text-slate-900 truncate">{recognized.name}</div>
-        {recognized.isAdmin ? (
-          <div className="flex items-center gap-1 text-[11px] font-bold text-amber-800">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>Konto rozpoznane: Administrator</span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1 text-[11px] font-bold text-[#1F5254]">
-            <UserCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>Konto rozpoznane: Dyżurujący specjalista • {recognized.title}</span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
 
 interface LoginDemoAccountsProps {
   demoSpecialists: typeof INITIAL_SPECIALISTS;
@@ -221,7 +190,6 @@ export const LoginScreen: React.FC = () => {
                 id="login-email"
                 type="email"
                 autoComplete="username"
-                autoFocus
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -231,7 +199,9 @@ export const LoginScreen: React.FC = () => {
                 aria-invalid={Boolean(error)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200] transition-colors"
               />
-              {showDemoFeatures && <RecognizedAccountBadge recognized={recognized} />}
+              {showDemoFeatures && (
+                <RecognizedSpecialistBadge specialist={recognized} prefix="Konto rozpoznane: " />
+              )}
             </div>
 
             <div>
@@ -287,7 +257,7 @@ export const LoginScreen: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-sm font-black shadow-xs hover:shadow transition-all cursor-pointer"
+              className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-sm font-black shadow-xs hover:shadow transition-[background-color,box-shadow] cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>Zaloguj się</span>

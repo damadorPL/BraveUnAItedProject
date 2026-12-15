@@ -11,6 +11,34 @@ function getJwtSecret(): string {
 }
 
 const JWT_EXPIRES_IN = "24h";
+export const AUTH_COOKIE_NAME = "unaited_pfron_jwt_v1";
+
+export function extractTokenFromRequest(req: Request): string | null {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const bearer = authHeader.substring(7).trim();
+    if (bearer) return bearer;
+  }
+
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader) return null;
+
+  for (const part of cookieHeader.split(";")) {
+    const eqIndex = part.indexOf("=");
+    if (eqIndex === -1) continue;
+    const name = part.slice(0, eqIndex).trim();
+    if (name === AUTH_COOKIE_NAME) {
+      const value = part.slice(eqIndex + 1).trim();
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value;
+      }
+    }
+  }
+
+  return null;
+}
 
 export interface AuthenticatedRequest extends Request {
   user?: AuthenticatedRequestUser;
@@ -30,14 +58,13 @@ export function verifyJWT(token: string): JWTPayload | null {
 }
 
 export function authenticateJWT(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
-  const authHeader = req.headers.authorization;
+  const token = extractTokenFromRequest(req);
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    res.status(401).json({ error: "Wymagana autoryzacja (Brak tokenu Bearer)" });
+  if (!token) {
+    res.status(401).json({ error: "Wymagana autoryzacja (Brak tokenu sesji)" });
     return;
   }
 
-  const token = authHeader.substring(7).trim();
   const payload = verifyJWT(token);
 
   if (!payload) {

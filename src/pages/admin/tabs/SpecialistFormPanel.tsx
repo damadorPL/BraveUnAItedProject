@@ -193,10 +193,11 @@ const SpecialistAvatarSection: React.FC<SpecialistAvatarSectionProps> = ({
 
       <div className="pt-2 border-t border-slate-200/70 dark:border-[#262320] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+          <label htmlFor="admin-spec-form-avatar-url" className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
             Lub wklej bezpośredni adres URL zdjęcia:
           </label>
           <input
+            id="admin-spec-form-avatar-url"
             type="url"
             value={avatarUrl}
             onChange={(e) => {
@@ -209,10 +210,10 @@ const SpecialistAvatarSection: React.FC<SpecialistAvatarSectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span id="admin-spec-form-avatar-color-label" className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
             Kolor identyfikatora (gdy brak zdjęcia):
-          </label>
-          <div className="flex items-center gap-1.5 flex-wrap">
+          </span>
+          <div role="group" aria-labelledby="admin-spec-form-avatar-color-label" className="flex items-center gap-1.5 flex-wrap">
             {AVATAR_COLOR_OPTIONS.map((opt) => (
               <button
                 key={opt.class}
@@ -278,10 +279,11 @@ export const SpecialistFormPanel: React.FC<SpecialistFormPanelProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="admin-spec-form-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Imię i nazwisko z tytułem *
           </label>
           <input
+            id="admin-spec-form-name"
             type="text"
             required
             value={name}
@@ -292,10 +294,11 @@ export const SpecialistFormPanel: React.FC<SpecialistFormPanelProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="admin-spec-form-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Służbowy adres e-mail *
           </label>
           <input
+            id="admin-spec-form-email"
             type="email"
             required
             value={email}
@@ -306,10 +309,11 @@ export const SpecialistFormPanel: React.FC<SpecialistFormPanelProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="admin-spec-form-title" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Tytuł zawodowy *
           </label>
           <input
+            id="admin-spec-form-title"
             type="text"
             required
             value={title}
@@ -320,10 +324,11 @@ export const SpecialistFormPanel: React.FC<SpecialistFormPanelProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="admin-spec-form-role" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Rola / Stanowisko *
           </label>
           <input
+            id="admin-spec-form-role"
             type="text"
             required
             value={role}
@@ -352,10 +357,11 @@ export const SpecialistFormPanel: React.FC<SpecialistFormPanelProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="admin-spec-form-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             {editingSpec ? "Zmień hasło (opcjonalnie)" : "Hasło początkowe (opcjonalnie)"}
           </label>
           <input
+            id="admin-spec-form-password"
             type="password"
             value={customPassword}
             onChange={(e) => onCustomPasswordChange(e.target.value)}

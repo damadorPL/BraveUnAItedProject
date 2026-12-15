@@ -64,47 +64,41 @@ export function validateAvatarFile(file: { type: string; size: number }): string
 
 // Crops the image to a center square and scales it to AVATAR_DIMENSION,
 // returning a JPEG data URL — compact enough to fit in localStorage.
-export function processAvatarImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(objectUrl);
-      const side = Math.min(img.naturalWidth, img.naturalHeight);
-      if (!side) {
-        reject(new Error("Obraz ma zerowe wymiary"));
-        return;
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = AVATAR_DIMENSION;
-      canvas.height = AVATAR_DIMENSION;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        reject(new Error("Canvas 2D jest niedostępny w tej przeglądarce"));
-        return;
-      }
-      // JPEG does not support transparency — use white background for PNG with alpha.
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, AVATAR_DIMENSION, AVATAR_DIMENSION);
-      ctx.drawImage(
-        img,
-        (img.naturalWidth - side) / 2,
-        (img.naturalHeight - side) / 2,
-        side,
-        side,
-        0,
-        0,
-        AVATAR_DIMENSION,
-        AVATAR_DIMENSION
-      );
-      resolve(canvas.toDataURL("image/jpeg", 0.85));
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error("Nie udało się wczytać obrazu"));
-    };
-    img.src = objectUrl;
+export async function processAvatarImage(file: File): Promise<string> {
+  const dataUrl = await readFileAsDataUrl(file);
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Nie udało się wczytać obrazu"));
+    image.src = dataUrl;
   });
+
+  const side = Math.min(img.naturalWidth, img.naturalHeight);
+  if (!side) {
+    throw new Error("Obraz ma zerowe wymiary");
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = AVATAR_DIMENSION;
+  canvas.height = AVATAR_DIMENSION;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Canvas 2D jest niedostępny w tej przeglądarce");
+  }
+  // JPEG does not support transparency — use white background for PNG with alpha.
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, AVATAR_DIMENSION, AVATAR_DIMENSION);
+  ctx.drawImage(
+    img,
+    (img.naturalWidth - side) / 2,
+    (img.naturalHeight - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    AVATAR_DIMENSION,
+    AVATAR_DIMENSION
+  );
+  return canvas.toDataURL("image/jpeg", 0.85);
 }
 
 export async function createAttachmentFromFile(

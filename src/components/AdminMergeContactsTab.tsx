@@ -3,53 +3,7 @@ import { useApp } from "../context/AppContext";
 import { Caller } from "../types";
 import { GitMerge, Edit3, Check, Sparkles, Info } from "lucide-react";
 import { pluralizePorady, pluralizeZalaczniki } from "../utils/pluralization";
-
-export interface ConfirmModalConfig {
-  isOpen: boolean;
-  title: string;
-  description: React.ReactNode;
-  confirmText?: string;
-  variant?: "danger" | "warning" | "primary";
-  onConfirm: () => void;
-}
-
-export interface DuplicatePair {
-  c1: Caller;
-  c2: Caller;
-  reason: string;
-}
-
-export function findPotentialDuplicates(callers: Caller[]): DuplicatePair[] {
-  const pairs: DuplicatePair[] = [];
-  for (let i = 0; i < callers.length; i++) {
-    for (let j = i + 1; j < callers.length; j++) {
-      const c1 = callers[i];
-      const c2 = callers[j];
-      const sameLastName =
-        c1.lastName &&
-        c2.lastName &&
-        c1.lastName.toLowerCase().trim() === c2.lastName.toLowerCase().trim();
-      const samePhone =
-        c1.phoneNumber &&
-        c2.phoneNumber &&
-        c1.phoneNumber.replace(/\s+/g, "") === c2.phoneNumber.replace(/\s+/g, "");
-
-      if (samePhone && sameLastName) {
-        pairs.push({ c1, c2, reason: "Identyczny numer telefonu oraz nazwisko" });
-      } else if (samePhone) {
-        pairs.push({ c1, c2, reason: "Identyczny numer telefonu" });
-      } else if (
-        sameLastName &&
-        c1.firstName &&
-        c2.firstName &&
-        c1.firstName.toLowerCase().trim() === c2.firstName.toLowerCase().trim()
-      ) {
-        pairs.push({ c1, c2, reason: "Identyczne imię i nazwisko" });
-      }
-    }
-  }
-  return pairs;
-}
+import type { ConfirmModalConfig, DuplicatePair } from "../utils/adminMergeUtils";
 
 function filterMergeCallers(callers: Caller[], query: string, excludeId?: string): Caller[] {
   const pool = excludeId ? callers.filter((c) => c.id !== excludeId) : callers;
@@ -151,10 +105,11 @@ const MergeCallerPicker: React.FC<MergeCallerPickerProps> = ({
         />
         <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
           {filteredCallers.map((c) => (
-            <div
+            <button
               key={c.id}
+              type="button"
               onClick={() => onSelect(c.id)}
-              className={`p-2 rounded-xl text-xs transition-all cursor-pointer flex items-center justify-between border ${
+              className={`w-full text-left p-2 rounded-xl text-xs transition-colors cursor-pointer flex items-center justify-between border ${
                 selectedId === c.id ? styles.activeItem : styles.inactiveItem
               }`}
             >
@@ -169,7 +124,7 @@ const MergeCallerPicker: React.FC<MergeCallerPickerProps> = ({
               <span className={`text-[10px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 ${styles.countWeight}`}>
                 {pluralizePorady(countRecordsForCaller(c.id))}
               </span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -378,7 +333,7 @@ export const AdminMergeContactsTab: React.FC<AdminMergeContactsTabProps> = ({
           <button
             type="submit"
             disabled={!targetCaller || !sourceCaller || targetCallerId === sourceCallerId}
-            className="px-5 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] disabled:opacity-40 disabled:hover:bg-[#FFB200] text-[#2D2A28] rounded-xl text-xs font-black shadow-md transition-all flex items-center space-x-2 cursor-pointer disabled:cursor-not-allowed"
+            className="px-5 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] disabled:opacity-40 disabled:hover:bg-[#FFB200] text-[#2D2A28] rounded-xl text-xs font-black shadow-md transition-colors flex items-center space-x-2 cursor-pointer disabled:cursor-not-allowed"
           >
             <GitMerge className="w-4 h-4" />
             <span>Scal wybrane kartoteki i zaktualizuj historię</span>

@@ -76,7 +76,7 @@ const OverviewQuickActions: React.FC<{ onSelectTab: (tab: OverviewTabTarget) => 
           key={tab}
           type="button"
           onClick={() => onSelectTab(tab)}
-          className="p-4 bg-white dark:bg-[#1E1C1A] hover:bg-slate-50 dark:hover:bg-[#282522] border border-slate-200 dark:border-[#383431] rounded-2xl text-left transition-all group cursor-pointer shadow-2xs"
+          className="p-4 bg-white dark:bg-[#1E1C1A] hover:bg-slate-50 dark:hover:bg-[#282522] border border-slate-200 dark:border-[#383431] rounded-2xl text-left transition-colors group cursor-pointer shadow-2xs"
         >
           <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform ${iconWrap}`}>
             <Icon className="w-4 h-4" />
@@ -127,9 +127,10 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({ onSelectTab 
   return (
     <div className="space-y-6 animate-in fade-in">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div
+        <button
+          type="button"
           onClick={() => onSelectTab("reports")}
-          className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors cursor-pointer"
+          className="w-full text-left bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors cursor-pointer"
         >
           <div>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Kartoteki w bazie</p>
@@ -139,11 +140,12 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({ onSelectTab 
           <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/50 text-[#296B6E] dark:text-teal-300 flex items-center justify-center">
             <Users className="w-6 h-6" />
           </div>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => onSelectTab("reports")}
-          className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors cursor-pointer"
+          className="w-full text-left bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors cursor-pointer"
         >
           <div>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Udzielone porady</p>
@@ -153,11 +155,12 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({ onSelectTab 
           <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
             <FileText className="w-6 h-6" />
           </div>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => onSelectTab("specialists")}
-          className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors cursor-pointer"
+          className="w-full text-left bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors cursor-pointer"
         >
           <div>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Zespół specjalistów</p>
@@ -167,11 +170,12 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({ onSelectTab 
           <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">
             <UserCheck className="w-6 h-6" />
           </div>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => onSelectTab("handoff")}
-          className="bg-amber-50/40 dark:bg-amber-950/20 border-2 border-amber-200 dark:border-amber-900/50 rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-[#FFB200] transition-colors cursor-pointer group"
+          className="w-full text-left bg-amber-50/40 dark:bg-amber-950/20 border-2 border-amber-200 dark:border-amber-900/50 rounded-2xl p-5 shadow-xs flex items-center justify-between hover:border-[#FFB200] transition-colors cursor-pointer group"
         >
           <div>
             <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">Oczekujące przekazania</p>
@@ -185,7 +189,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({ onSelectTab 
           <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-[#FFDF06] flex items-center justify-center shadow-xs">
             <Inbox className="w-6 h-6" />
           </div>
-        </div>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -24,19 +24,26 @@ export const SearchBar: React.FC = () => {
   const isDemoVisible = Boolean(currentSpecialist?.isAdmin && showDemoFeatures);
 
   return (
-    <div className="w-full bg-white dark:bg-[#242220] rounded-2xl shadow-sm border border-slate-200 dark:border-[#3E3A37] p-4 transition-all">
+    <div className="w-full bg-white dark:bg-[#242220] rounded-2xl shadow-sm border border-slate-200 dark:border-[#3E3A37] p-4 transition-colors">
+      <label
+        htmlFor="caller-search-input"
+        className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5"
+      >
+        Wyszukaj osobę kontaktującą się
+      </label>
       <div className="relative flex items-center">
         <div className="absolute left-3.5 text-slate-500 dark:text-slate-400 pointer-events-none">
           <Search className="w-5 h-5" />
         </div>
 
         <input
+          id="caller-search-input"
           ref={inputRef}
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Wpisz imię, nazwisko, numer telefonu lub miejscowość kontaktu..."
-          className="w-full pl-11 pr-24 py-3 bg-slate-50 dark:bg-[#1A1918] border border-slate-300 dark:border-[#3E3A37] rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200] transition-all shadow-inner"
+          className="w-full pl-11 pr-24 py-3 bg-slate-50 dark:bg-[#1A1918] border border-slate-300 dark:border-[#3E3A37] rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200] transition-colors shadow-inner"
         />
 
         {searchQuery ? (

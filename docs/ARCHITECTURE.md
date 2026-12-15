@@ -17,7 +17,7 @@ graph TD
 
     subgraph "Serwer Aplikacji (Node.js & Express 5)"
         API[Express REST API / Middleware JWT]
-        AuthMW[authenticateJWT & requireAdmin]
+        AuthMW[authenticateJWT, requireAdmin & rateLimit]
         UploadMW[Multer / Attachment Streamer]
         DBM[DatabaseManager & Adapter Pattern]
     end
@@ -51,7 +51,7 @@ graph TD
 * **Granica błędów (`ErrorBoundary`)**:
   * Zabezpieczenie tras i modułów aplikacji przed awariami renderowania. W przypadku nieoczekiwanego błędu użytkownik otrzymuje czytelny interfejs naprawczy z opcją ponownej próby lub powrotu do strony głównej.
 * **Code-Splitting i Lazy Loading**:
-  * Wszystkie główne podstrony (`/records`, `/stats`, `/admin/*`, `/callers/:id`) oraz ciężkie moduły (`xlsx`) są ładowane asynchronicznie (`React.lazy` + `<Suspense>`), co gwarantuje start aplikacji w ułamku sekundy (Initial bundle < 425 kB).
+  * Wszystkie główne podstrony (`/records`, `/stats`, `/admin/*`, `/callers/:id`) oraz moduły arkuszy (`read-excel-file`, `write-excel-file`) są ładowane asynchronicznie (`React.lazy` + `<Suspense>`), co gwarantuje szybki start aplikacji.
 
 ---
 
@@ -83,12 +83,15 @@ graph TD
 
 ## 🔒 5. Bezpieczeństwo i ochrona danych (RODO)
 
-1. **Uwierzytelnianie JWT**:
+1. **Uwierzytelnianie JWT i sesja `HttpOnly`**:
    * Tokeny podpisane algorytmem HMAC-SHA256 z 24-godzinnym czasem wygaśnięcia.
-   * Przechowywanie w pamięci sesyjnej i automatyczne dołączanie w nagłówku `Authorization: Bearer <token>`.
-2. **Kontrola uprawnień (RBAC)**:
+   * Serwer ustawia bezpieczne ciasteczko `HttpOnly` (`unaited_pfron_jwt_v1`, `SameSite=Lax`, `Secure` w produkcji) oraz obsługuje nagłówek `Authorization: Bearer <token>`; wylogowanie przez `POST /api/auth/logout` czyści ciasteczko sesyjne.
+2. **Hashowanie haseł i ochrona przed nadużyciami**:
+   * Hasła są hashowane przy użyciu `crypto.scrypt` z losową 16-bajtową solą i weryfikowane w czasie stałym (`timingSafeEqual`).
+   * Middleware `express-rate-limit` ogranicza liczbę żądań dla logowania (`authLimiter`), tras API (`apiLimiter`) oraz plików statycznych (`staticLimiter`).
+3. **Kontrola uprawnień (RBAC)**:
    * Podział na role: `Konsultant` (dostęp do wyszukiwarki, kartotek, rejestracji porad) oraz `Administrator` (pełen dostęp do `/admin`, konfiguracji bazy, zarządzania kontami i eksportu danych).
    * Blokady programowe (*Guardrails*): brak możliwości odebrania uprawnień samemu sobie oraz głównemu kontu systemowemu `spec-admin`.
-3. **Anonimizacja eksportu i ochrona przed CSV Injection**:
+4. **Anonimizacja eksportu i ochrona przed CSV Injection**:
    * Domyślny tryb eksportu zastępuje dane osobowe identyfikatorami anonimowymi (`DZWON-XXXXXX`) i czyści treść notatek z numerów PESEL, telefonów i e-maili.
    * Wszystkie komórki zaczynające się od znaków formuł (`=`, `+`, `-`, `@`) są prefiksowane apostrofem, uniemożliwiając wykonanie złośliwych makr w arkuszach Excel.

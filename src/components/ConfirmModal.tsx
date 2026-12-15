@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useEffectEvent, useId, useRef } from "react";
 import { LucideIcon, AlertTriangle, Trash2, HelpCircle, X } from "lucide-react";
 
 type ConfirmVariant = "danger" | "warning" | "info" | "primary";
@@ -28,15 +28,32 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
   onClose,
 }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const handleBackdropClose = useEffectEvent(onClose);
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen && !isLoading) {
-        onClose();
+    const dialog = dialogRef.current;
+    if (!dialog || !isOpen) return;
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    const handleBackdropClick = (e: MouseEvent) => {
+      if (e.target === dialog && !isLoading) {
+        handleBackdropClose();
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isLoading, onClose]);
+
+    dialog.addEventListener("click", handleBackdropClick);
+    return () => {
+      dialog.removeEventListener("click", handleBackdropClick);
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, [isOpen, isLoading]);
 
   if (!isOpen) return null;
 
@@ -74,13 +91,16 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   const styles = getVariantStyles();
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs animate-in fade-in"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isLoading) onClose();
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!isLoading) onClose();
       }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 border-0 overflow-visible backdrop:bg-black/65 backdrop:backdrop-blur-xs open:animate-in open:fade-in"
     >
-      <div className="bg-white dark:bg-[#1E1C1A] rounded-3xl shadow-2xl border border-slate-200 dark:border-[#383431] w-full max-w-md p-6 space-y-5 animate-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#1E1C1A] rounded-3xl shadow-2xl border border-slate-200 dark:border-[#383431] w-full p-6 space-y-5 animate-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center space-x-3">
@@ -88,7 +108,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               <Icon className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+              <h3 id={titleId} className="text-base font-black text-slate-900 dark:text-white leading-tight">
                 {title}
               </h3>
             </div>
@@ -134,6 +154,6 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };

@@ -60,8 +60,8 @@ const RecordEditHistorySection: React.FC<{
             </div>
             <div className="text-amber-900 dark:text-amber-300 font-semibold text-[11px]">{log.summary}</div>
             <div className="space-y-1 pt-0.5">
-              {log.changes.map((c, i) => (
-                <div key={i} className="text-[10px] text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-[#1B1917] p-1.5 rounded-lg">
+              {log.changes.map((c) => (
+                <div key={`${c.label}-${c.oldValue}-${c.newValue}`} className="text-[10px] text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-[#1B1917] p-1.5 rounded-lg">
                   <span className="font-bold text-slate-800 dark:text-slate-200">{c.label}:</span>{" "}
                   <span className="text-rose-600 dark:text-rose-400 line-through mr-1">{c.oldValue}</span>
                   <span>➔</span>
@@ -317,7 +317,7 @@ export const EditCallRecordModal: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+                className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-[background-color,box-shadow] flex items-center space-x-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Zapisz zmiany w poradzie</span>

@@ -63,7 +63,7 @@ export const RecordAuditLogModal: React.FC<Props> = ({ record, onClose }) => {
               <p className="mt-0.5 text-[11px]">Wszystkie przyszłe edycje zostaną automatycznie zarejestrowane.</p>
             </div>
           ) : (
-            logs.map((log, index) => {
+            logs.map((log) => {
               const editDateStr = new Date(log.editedAt).toLocaleString("pl-PL", {
                 day: "numeric",
                 month: "long",
@@ -74,7 +74,7 @@ export const RecordAuditLogModal: React.FC<Props> = ({ record, onClose }) => {
 
               return (
                 <div
-                  key={log.id || index}
+                  key={log.id}
                   className="bg-slate-50 dark:bg-[#141312] border border-slate-200 dark:border-[#2C2927] rounded-2xl p-4 space-y-3"
                 >
                   {/* Log Header */}

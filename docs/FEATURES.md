@@ -37,9 +37,10 @@ Dokument zawiera techniczny i funkcjonalny opis modułów systemu **Baza Porad**
 
 ---
 
-## 4. 🔐 Autoryzacja i ochrona tras JWT
+## 4. 🔐 Autoryzacja, ciasteczka HttpOnly i ochrona tras JWT
 
-* **JSON Web Token (HMAC-SHA256)**: Tokeny sesyjne z 24-godzinną ważnością, zawierające identyfikator specjalisty, rolę oraz uprawnienia `isAdmin`.
+* **JSON Web Token (HMAC-SHA256)**: Tokeny sesyjne z 24-godzinną ważnością, zawierające identyfikator specjalisty, rolę oraz uprawnienia `isAdmin`, przekazywane przez bezpieczne ciasteczko `HttpOnly` (`unaited_pfron_jwt_v1`) lub nagłówek `Authorization: Bearer`.
+* **Bezpieczne wylogowanie i hasła**: Endpoint `POST /api/auth/logout` czyści ciasteczko sesyjne, a hasła są zabezpieczone solonym algorytmem `scrypt` oraz limitowaniem prób logowania (`express-rate-limit`).
 * **Backend Middleware**: `authenticateJWT` oraz `requireAdmin` chroniące wrażliwe punkty końcowe API (`/api/admin/*`, usuwanie kartotek i porad).
 * **Frontend Route Guards**: `<ProtectedRoute>` oraz `<AdminRoute>` zabezpieczające nawigację po stronach.
 

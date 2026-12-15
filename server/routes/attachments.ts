@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import multer from "multer";
 import {
   authenticateJWT,
+  extractTokenFromRequest,
   verifyJWT,
   AuthenticatedRequest,
 } from "../middleware/auth.js";
@@ -104,9 +105,8 @@ attachmentsRouter.get("/:id", (req: AuthenticatedRequest, res: Response) => {
         return;
       }
       isAuthorized = true;
-    } else if (req.headers.authorization?.startsWith("Bearer ")) {
-      // 2. Direct API call with Bearer header
-      const token = req.headers.authorization.substring(7).trim();
+    } else {
+      const token = extractTokenFromRequest(req);
       if (token && verifyJWT(token)) {
         isAuthorized = true;
       }

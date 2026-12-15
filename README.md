@@ -25,12 +25,12 @@ Aplikacja stworzona dla zespołu konsultantów (psychologów, radców prawnych, 
 * **Backend**: [Node.js](https://nodejs.org/), [Express](https://expressjs.com/), [TypeScript](https://www.typescriptlang.org/), [Multer](https://github.com/expressjs/multer)
 * **ORM i walidacja**: [Drizzle ORM](https://orm.drizzle.team/), [Zod](https://zod.dev/), [Drizzle Kit](https://orm.drizzle.team/kit-docs/overview)
 * **Bazy danych**: [SQLite (better-sqlite3)](https://github.com/WiseLibs/better-sqlite3), [PostgreSQL (pg)](https://node-postgres.com/)
-* **Arkusze i narzędzia**: [SheetJS (xlsx)](https://docs.sheetjs.com/), [date-fns](https://date-fns.org/)
+* **Arkusze i narzędzia**: [read-excel-file](https://gitlab.com/catamphetamine/read-excel-file), [write-excel-file](https://gitlab.com/catamphetamine/write-excel-file), [date-fns](https://date-fns.org/)
 * **Konteneryzacja i hosting**: [Docker](https://www.docker.com/), [Docker Compose](https://docs.docker.com/compose/), [Coolify](https://coolify.io/)
-* **Bezpieczeństwo**: [JSON Web Token (JWT)](https://jwt.io/), [SHA-256 / Crypto]
+* **Bezpieczeństwo**: [JSON Web Token (JWT)](https://jwt.io/) (`HttpOnly` cookies + `Bearer`), `scrypt` (hashowanie haseł), [express-rate-limit](https://express-rate-limit.mintlify.app/)
 * **Style**: [Tailwind CSS 4](https://tailwindcss.com/)
 * **Ikony**: [Lucide React](https://lucide.dev/)
-* **Testy i jakość**: [Vitest](https://vitest.dev/) (24 pliki testowe, 155 testów jednostkowych i integracyjnych), [Playwright](https://playwright.dev/) (9 testów funkcjonalnych E2E w przeglądarce), [Supertest](https://github.com/ladjs/supertest), [OxLint](https://oxc.rs/docs/guide/usage/linter.html)
+* **Testy i jakość**: [Vitest](https://vitest.dev/) (26 plików testowych, 182 testy jednostkowe i integracyjne), [Playwright](https://playwright.dev/) (9 testów funkcjonalnych E2E w przeglądarce), [Supertest](https://github.com/ladjs/supertest), [OxLint](https://oxc.rs/docs/guide/usage/linter.html)
 
 ---
 
@@ -56,15 +56,17 @@ Aplikacja stworzona dla zespołu konsultantów (psychologów, radców prawnych, 
 │   └── search-and-caller.spec.ts # Testy wyszukiwania i profilu kontaktu
 ├── server/                     # Backend TypeScript API i baza danych
 │   ├── db/                     # Manager bazy, adaptery SQLite i PostgreSQL, schematy
-│   ├── middleware/             # Middleware JWT (authenticateJWT, requireAdmin)
+│   ├── middleware/             # Middleware JWT, rate limiting i walidacji Zod
 │   ├── routes/                 # Punkty końcowe REST API (/api/*)
 │   ├── storage/                # Dyskowa obsługa załączników na wolumenie
+│   ├── utils/                  # Narzędzia serwerowe (m.in. hashowanie scrypt)
 │   └── index.ts                # Główny serwer Express
 ├── src/                        # Frontend React 19 SPA
 │   ├── components/             # Komponenty UI (ErrorBoundary, ExportModal, Timeline)
 │   ├── pages/                  # Widoki aplikacji i panel administratora (/admin/*)
 │   ├── context/                # Globalny stan z useMemo i synchronizacją JWT
-│   └── services/               # Klient API, usługi autoryzacji i raportowania
+│   ├── services/               # Klient API, usługi autoryzacji i raportowania
+│   └── utils/                  # Funkcje pomocnicze (filtry, statystyki, pliki, audyt)
 ├── package.json
 └── vite.config.ts
 ```

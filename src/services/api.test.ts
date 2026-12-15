@@ -1,11 +1,10 @@
 import { describe, it, expect, beforeEach, beforeAll, vi } from "vitest";
-import { api, getStoredToken, setStoredToken } from "./api";
+import { api } from "./api";
 
-describe("Frontend API Client & Token Management", () => {
+describe("Frontend API Client & Cookie Auth", () => {
   let mockStorage: Record<string, string> = {};
 
   beforeAll(() => {
-    // Setup localStorage mock in Node env
     const localStorageMock = {
       getItem: (key: string) => mockStorage[key] || null,
       setItem: (key: string, value: string) => {
@@ -26,32 +25,48 @@ describe("Frontend API Client & Token Management", () => {
     vi.restoreAllMocks();
   });
 
-  it("should store and retrieve JWT token from localStorage", () => {
-    expect(getStoredToken()).toBeNull();
-    setStoredToken("test-jwt-token-12345");
-    expect(getStoredToken()).toBe("test-jwt-token-12345");
-    setStoredToken(null);
-    expect(getStoredToken()).toBeNull();
+  it("api.auth.login should not store auth tokens in localStorage", async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        token: "server-jwt-token",
+        user: { id: "spec-admin", email: "admin@synapsis.org.pl" },
+      }),
+    });
+
+    await api.auth.login("admin@synapsis.org.pl", "synapsis2026");
+    expect(Object.keys(mockStorage)).toHaveLength(0);
+    expect(global.fetch).toHaveBeenCalledWith(
+      "/api/auth/login",
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include",
+      })
+    );
   });
 
-  it("api.auth.logout should clear stored JWT token", () => {
-    setStoredToken("mock-token");
-    expect(getStoredToken()).toBe("mock-token");
+  it("api.auth.logout should call /api/auth/logout with credentials", () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true }) });
     api.auth.logout();
-    expect(getStoredToken()).toBeNull();
+    expect(global.fetch).toHaveBeenCalledWith(
+      "/api/auth/logout",
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include",
+      })
+    );
   });
 
   it("api.auth.login should fall back to demo login offline if fetch fails", async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error("Network offline"));
 
     const res = await api.auth.login("admin@synapsis.org.pl", "synapsis2026");
-    expect(res.token).toBeDefined();
     expect(res.user.email).toBe("admin@synapsis.org.pl");
-    expect(getStoredToken()).toBe(res.token);
+    expect(res.token).toBeUndefined();
+    expect(mockStorage["unaited_pfron_jwt_v1"]).toBeUndefined();
   });
 
-  it("api.attachments.createDownloadTicket requests ticket from backend and returns nonce", async () => {
-    setStoredToken("test-jwt-token");
+  it("api.attachments.createDownloadTicket requests ticket using credentials include", async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ success: true, ticket: "mock-nonce-abc-123", downloadUrl: "/api/attachments/att-1?ticket=mock-nonce-abc-123" }),
@@ -63,15 +78,12 @@ describe("Frontend API Client & Token Management", () => {
       "/api/attachments/att-1/ticket",
       expect.objectContaining({
         method: "POST",
-        headers: expect.objectContaining({
-          Authorization: "Bearer test-jwt-token",
-        }),
+        credentials: "include",
       })
     );
   });
 
   it("api.attachments.getDownloadUrl produces URL with single-use nonce ticket", async () => {
-    setStoredToken("test-jwt-token");
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ success: true, ticket: "safe-nonce-xyz" }),
@@ -91,6 +103,5 @@ describe("Frontend API Client & Token Management", () => {
     expect(downloadUrl).toContain("ticket=safe-nonce-xyz");
     expect(downloadUrl).toContain("download=1");
     expect(downloadUrl).toContain("filename=dokument.pdf");
-    expect(downloadUrl).not.toContain("test-jwt-token"); // Ensure session JWT is NEVER exposed in the URL
   });
 });

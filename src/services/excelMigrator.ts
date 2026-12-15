@@ -71,6 +71,7 @@ interface AutoCorrection {
 }
 
 interface ImportPreviewRow {
+  id?: string;
   callerName: string;
   voivodeship: string;
   guidanceType: string;
@@ -647,6 +648,7 @@ export async function parseExcelFile(
     parsedRecords.push(record);
     if (previewRows.length < 5) {
       previewRows.push({
+        id: record.id,
         callerName: firstName + " " + lastName,
         voivodeship: caller.voivodeship,
         guidanceType: record.guidanceType,
@@ -699,8 +701,8 @@ export function finalizeImport(
   parsed: ParsedMigrationResult,
   resolutions: ImportResolutions
 ): { callers: Caller[]; records: CallRecord[] } {
-  const callers: Caller[] = JSON.parse(JSON.stringify(parsed.callers));
-  const records: CallRecord[] = JSON.parse(JSON.stringify(parsed.records));
+  const callers: Caller[] = structuredClone(parsed.callers);
+  const records: CallRecord[] = structuredClone(parsed.records);
 
   const callerById = new Map(callers.map((c) => [c.id, c]));
   const recordById = new Map(records.map((r) => [r.id, r]));

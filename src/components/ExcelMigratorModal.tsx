@@ -91,8 +91,8 @@ const MigrationReportView: React.FC<MigrationReportViewProps> = ({
             <span>Automatycznie poprawione literówki ({migrationResult.corrections.length}):</span>
           </div>
           <ul className="space-y-0.5 text-sky-900 dark:text-sky-300 text-[11px] list-disc list-inside">
-            {migrationResult.corrections.slice(0, MAX_LISTED_ITEMS).map((c, i) => (
-              <li key={i}>
+            {migrationResult.corrections.slice(0, MAX_LISTED_ITEMS).map((c) => (
+              <li key={`${c.rowNumber}-${c.fieldLabel}-${c.from}-${c.to}`}>
                 Wiersz {c.rowNumber} · {c.fieldLabel}: „{c.from}" → <b>{c.to}</b>
               </li>
             ))}
@@ -198,8 +198,11 @@ const MigrationReportView: React.FC<MigrationReportViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-[#2C2927] text-slate-600 dark:text-slate-300">
-                {migrationResult.previewRows.map((r, i) => (
-                  <tr key={i} className="hover:bg-slate-50 dark:hover:bg-[#252220]">
+                {migrationResult.previewRows.map((r) => (
+                  <tr
+                    key={r.id ?? `${r.callerName}-${r.voivodeship}-${r.guidanceType}-${r.area}-${r.desc}`}
+                    className="hover:bg-slate-50 dark:hover:bg-[#252220]"
+                  >
                     <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white">{r.callerName}</td>
                     <td className="py-2 px-3">{r.voivodeship}</td>
                     <td className="py-2 px-3 font-bold">{r.guidanceType}</td>
@@ -340,6 +343,8 @@ export const ExcelMigratorModal: React.FC = () => {
           ) : (
             <>
               <div
+                role="button"
+                tabIndex={0}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragActive(true);
@@ -347,7 +352,13 @@ export const ExcelMigratorModal: React.FC = () => {
                 onDragLeave={() => setDragActive(false)}
                 onDrop={handleDrop}
                 onClick={() => inputRef.current?.click()}
-                className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all ${
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    inputRef.current?.click();
+                  }
+                }}
+                className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-[background-color,box-shadow] ${
                   dragActive
                     ? "border-[#FFB200] bg-[#FFB200]/10"
                     : "border-slate-300 dark:border-[#383431] hover:border-[#FFB200] bg-slate-50/50 dark:bg-[#141312]"
@@ -406,7 +417,7 @@ export const ExcelMigratorModal: React.FC = () => {
                 type="button"
                 onClick={handleApply}
                 disabled={migrationResult.stats.validRows === 0}
-                className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] disabled:opacity-40 disabled:cursor-not-allowed text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+                className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] disabled:opacity-40 disabled:cursor-not-allowed text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-[background-color,box-shadow] flex items-center space-x-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Zatwierdź i scal z bazą ({migrationResult.stats.validRows} wpisów)</span>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import {
   GuidanceType,
   GUIDANCE_TYPES,
@@ -73,14 +73,23 @@ export const CallRecordFormFields: React.FC<CallRecordFormFieldsProps> = ({
   attachmentsTitle,
 }) => {
   const availableAreas = GUIDANCE_AREAS_MAP[guidanceType] || [];
+  const selectedAreasSet = new Set(guidanceAreas);
+  const baseId = useId();
+  const guidanceTypeLabelId = `${baseId}-guidance-type`;
+  const guidanceAreaLabelId = `${baseId}-guidance-area`;
+  const contactTypeLabelId = `${baseId}-contact-type`;
+  const subjectTargetLabelId = `${baseId}-subject-target`;
+  const adviceDescId = `${baseId}-advice-desc`;
+  const notesId = `${baseId}-notes`;
+  const durationLabelId = `${baseId}-duration`;
 
   return (
     <>
       <div>
-        <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+        <span id={guidanceTypeLabelId} className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
           1. Rodzaj poradnictwa (wybór jednokrotny):
-        </label>
-        <div className="flex flex-wrap gap-2">
+        </span>
+        <div role="group" aria-labelledby={guidanceTypeLabelId} className="flex flex-wrap gap-2">
           {GUIDANCE_TYPES.map((type) => (
             <button
               type="button"
@@ -99,12 +108,12 @@ export const CallRecordFormFields: React.FC<CallRecordFormFieldsProps> = ({
       </div>
 
       <div className="bg-amber-50/60 dark:bg-[#241E15] border border-amber-200/80 dark:border-amber-600/40 rounded-2xl p-3.5">
-        <label className="block text-xs font-bold text-[#2D2A28] dark:text-[#FFB200] mb-2">
+        <span id={guidanceAreaLabelId} className="block text-xs font-bold text-[#2D2A28] dark:text-[#FFB200] mb-2">
           2. Obszar, którego dotyczy porada (wybór wielokrotny powiązany z &quot;{guidanceType}&quot;):
-        </label>
-        <div className="flex flex-wrap gap-2">
+        </span>
+        <div role="group" aria-labelledby={guidanceAreaLabelId} className="flex flex-wrap gap-2">
           {availableAreas.map((area) => {
-            const isSelected = guidanceAreas.includes(area);
+            const isSelected = selectedAreasSet.has(area);
             return (
               <button
                 type="button"
@@ -126,10 +135,10 @@ export const CallRecordFormFields: React.FC<CallRecordFormFieldsProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-[11px]">
+          <span id={contactTypeLabelId} className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-[11px]">
             3. Rodzaj kontaktu (wielokrotny):
-          </label>
-          <div className="flex flex-wrap gap-1.5">
+          </span>
+          <div role="group" aria-labelledby={contactTypeLabelId} className="flex flex-wrap gap-1.5">
             {CONTACT_TYPES.map((ct) => {
               const sel = contactTypes.includes(ct);
               return (
@@ -151,10 +160,10 @@ export const CallRecordFormFields: React.FC<CallRecordFormFieldsProps> = ({
         </div>
 
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-[11px]">
+          <span id={subjectTargetLabelId} className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-[11px]">
             4. Kogo dotyczy porada (wielokrotny):
-          </label>
-          <div className="flex flex-wrap gap-1.5">
+          </span>
+          <div role="group" aria-labelledby={subjectTargetLabelId} className="flex flex-wrap gap-1.5">
             {SUBJECT_TARGETS.map((st) => {
               const sel = subjectTargets.includes(st);
               return (
@@ -177,10 +186,11 @@ export const CallRecordFormFields: React.FC<CallRecordFormFieldsProps> = ({
       </div>
 
       <div>
-        <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+        <label htmlFor={adviceDescId} className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
           5. Rodzaj porady (krótki opis, czego dotyczyła) <span className="text-red-500">*</span>:
         </label>
         <textarea
+          id={adviceDescId}
           required
           rows={3}
           value={adviceDescription}
@@ -191,10 +201,11 @@ export const CallRecordFormFields: React.FC<CallRecordFormFieldsProps> = ({
       </div>
 
       <div>
-        <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+        <label htmlFor={notesId} className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
           6. Uwagi (udzielone zalecenia, wskazówki, notatka):
         </label>
         <textarea
+          id={notesId}
           rows={2}
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
@@ -214,11 +225,11 @@ export const CallRecordFormFields: React.FC<CallRecordFormFieldsProps> = ({
         />
 
         <div>
-          <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1">
+          <span id={durationLabelId} className="block font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             Czas trwania rozmowy:
-          </label>
-          <div className="grid grid-cols-4 gap-1.5 max-w-xs">
+          </span>
+          <div role="group" aria-labelledby={durationLabelId} className="grid grid-cols-4 gap-1.5 max-w-xs">
             {[15, 30, 45, 60].map((mins) => (
               <button
                 type="button"

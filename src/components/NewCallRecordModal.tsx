@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useApp, useCurrentSpecialist } from "../context/AppContext";
 import {
   GuidanceType,
@@ -33,7 +33,7 @@ export const NewCallRecordModal: React.FC = () => {
   const [subjectTargets, setSubjectTargets] = useState<SubjectTarget[]>(["dziecko"]);
   const [adviceDescription, setAdviceDescription] = useState("");
   const [notes, setNotes] = useState("");
-  const [referredTo, setReferredTo] = useState("");
+  const referredToRef = useRef("");
   const [referredSpecialistId, setReferredSpecialistId] = useState("");
   const [referredNote, setReferredNote] = useState("");
   const [callDate, setCallDate] = useState<string>(() => todayDateInputValue());
@@ -70,7 +70,7 @@ export const NewCallRecordModal: React.FC = () => {
       guidanceAreas: guidanceAreas.length > 0 ? guidanceAreas : ["inne"],
       adviceDescription: adviceDescription.trim(),
       notes: notes.trim(),
-      referredTo: referredTo.trim(),
+      referredTo: referredToRef.current.trim(),
       referredSpecialistId: referredSpecialistId || undefined,
       referredNote: referredNote.trim() || undefined,
       attachments,
@@ -82,7 +82,7 @@ export const NewCallRecordModal: React.FC = () => {
     setIsNewRecordModalOpen(false);
     setAdviceDescription("");
     setNotes("");
-    setReferredTo("");
+    referredToRef.current = "";
     setReferredSpecialistId("");
     setReferredNote("");
     setCallDate(todayDateInputValue());
@@ -146,7 +146,7 @@ export const NewCallRecordModal: React.FC = () => {
             referredSpecialistId={referredSpecialistId}
             onSelectSpecialist={(spec) => {
               setReferredSpecialistId(spec ? spec.id : "");
-              setReferredTo(spec ? spec.name : "");
+              referredToRef.current = spec ? spec.name : "";
             }}
             referredNote={referredNote}
             onChangeReferredNote={setReferredNote}
@@ -170,7 +170,7 @@ export const NewCallRecordModal: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-[background-color,box-shadow] flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Zapisz poradę w kartotece</span>

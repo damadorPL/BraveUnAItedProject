@@ -12,43 +12,20 @@ import {
   saveRecords as saveLocalRecords,
   loadSpecialists as loadLocalSpecialists,
   saveSpecialists as saveLocalSpecialists,
+  loadSessionSpecialistId,
   resetToSampleData as resetLocalData,
   clearDemoData as clearLocalData,
 } from "./storage";
 
-const JWT_STORAGE_KEY = "unaited_pfron_jwt_v1";
-
-export function getStoredToken(): string | null {
-  try {
-    return localStorage.getItem(JWT_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setStoredToken(token: string | null): void {
-  try {
-    if (token) {
-      localStorage.setItem(JWT_STORAGE_KEY, token);
-    } else {
-      localStorage.removeItem(JWT_STORAGE_KEY);
-    }
-  } catch {}
-}
-
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const token = getStoredToken();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...(options.headers as Record<string, string> || {}),
+    ...((options.headers as Record<string, string>) || {}),
   };
-
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
 
   const res = await fetch(`/api${endpoint}`, {
     ...options,
+    credentials: "include",
     headers,
   });
 
@@ -68,22 +45,18 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
 export const api = {
   auth: {
-    async login(email: string, password: string): Promise<{ token: string; user: Specialist }> {
+    async login(email: string, password: string): Promise<{ token?: string; user: Specialist }> {
       try {
-        const data = await request<{ token: string; user: Specialist }>("/auth/login", {
+        return await request<{ token?: string; user: Specialist }>("/auth/login", {
           method: "POST",
           body: JSON.stringify({ email, password }),
         });
-        setStoredToken(data.token);
-        return data;
       } catch (err) {
         // Fallback for offline mode if backend is not started
         const specs = loadLocalSpecialists();
         const spec = specs.find((s) => s.email.trim().toLowerCase() === email.trim().toLowerCase());
         if (spec && password === "synapsis2026") {
-          const fakeToken = "offline-mock-token-" + spec.id;
-          setStoredToken(fakeToken);
-          return { token: fakeToken, user: spec };
+          return { user: spec };
         }
         throw err;
       }
@@ -108,13 +81,16 @@ export const api = {
     },
 
     logout(): void {
-      setStoredToken(null);
+      fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => {});
     },
   },
 
   callers: {
     async getAll(): Promise<Caller[]> {
-      if (!getStoredToken()) {
+      if (!loadSessionSpecialistId()) {
         return loadLocalCallers();
       }
       try {
@@ -128,7 +104,7 @@ export const api = {
     },
 
     async getById(id: string): Promise<Caller | null> {
-      if (!getStoredToken()) {
+      if (!loadSessionSpecialistId()) {
         return loadLocalCallers().find((c) => c.id === id) || null;
       }
       try {
@@ -183,7 +159,7 @@ export const api = {
 
   records: {
     async getAll(callerId?: string): Promise<CallRecord[]> {
-      if (!getStoredToken()) {
+      if (!loadSessionSpecialistId()) {
         const all = loadLocalRecords();
         return callerId ? all.filter((r) => r.callerId === callerId) : all;
       }
@@ -310,8 +286,10 @@ export const api = {
       });
     },
 
-    async getAuditLogs(limit: number = 100): Promise<RecordEditLog[]> {
-      return request<RecordEditLog[]>(`/admin/audit-logs?limit=${limit}`);
+    async getAuditLogs(limit: number = 100, options?: { signal?: AbortSignal }): Promise<RecordEditLog[]> {
+      return request<RecordEditLog[]>(`/admin/audit-logs?limit=${limit}`, {
+        signal: options?.signal,
+      });
     },
 
     async getDbConfig(): Promise<any> {
@@ -373,15 +351,9 @@ export const api = {
         if (specialistName) formData.append("specialistName", specialistName);
         if (description) formData.append("description", description);
 
-        const token = getStoredToken();
-        const headers: Record<string, string> = {};
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-
         const res = await fetch("/api/attachments/upload", {
           method: "POST",
-          headers,
+          credentials: "include",
           body: formData,
         });
 
@@ -423,12 +395,9 @@ export const api = {
       return `${base}?${params.toString()}`;
     },
 
-    async fetchBlob(attachment: Attachment): Promise<Blob> {
-      const token = getStoredToken();
-      const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
+    async fetchBlob(attachment: Attachment, options?: { signal?: AbortSignal }): Promise<Blob> {
       const url = attachment.url || `/api/attachments/${attachment.id}`;
-      const res = await fetch(url, { headers });
+      const res = await fetch(url, { credentials: "include", signal: options?.signal });
       if (!res.ok) throw new Error(`Błąd pobierania pliku: ${res.status}`);
       return await res.blob();
     },

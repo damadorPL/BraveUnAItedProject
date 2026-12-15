@@ -9,6 +9,31 @@ import {
   Search,
 } from "lucide-react";
 
+async function loadAuditLogs(
+  records: ReturnType<typeof useApp>["records"],
+  signal: AbortSignal
+): Promise<RecordEditLog[]> {
+  try {
+    const apiLogs = await api.admin.getAuditLogs(200, { signal });
+    if (apiLogs && apiLogs.length > 0) {
+      return apiLogs;
+    }
+  } catch (err) {
+    if (signal.aborted) return [];
+    console.warn("Could not fetch audit logs from backend, scanning records:", err);
+  }
+
+  // Collect all edit logs from records in state
+  const collected: RecordEditLog[] = [];
+  for (const r of records) {
+    if (r.editLogs && r.editLogs.length > 0) {
+      collected.push(...r.editLogs);
+    }
+  }
+  collected.sort((a, b) => new Date(b.editedAt).getTime() - new Date(a.editedAt).getTime());
+  return collected;
+}
+
 export const AdminAuditLogsTab: React.FC = () => {
   const { records } = useApp();
   const [logs, setLogs] = useState<RecordEditLog[]>([]);
@@ -17,29 +42,11 @@ export const AdminAuditLogsTab: React.FC = () => {
 
   // Fetch logs from API, fallback to records editLogs
   useEffect(() => {
-    async function loadLogs() {
-      try {
-        const apiLogs = await api.admin.getAuditLogs(200);
-        if (apiLogs && apiLogs.length > 0) {
-          setLogs(apiLogs);
-          return;
-        }
-      } catch (err) {
-        console.warn("Could not fetch audit logs from backend, scanning records:", err);
-      }
-
-      // Collect all edit logs from records in state
-      const collected: RecordEditLog[] = [];
-      for (const r of records) {
-        if (r.editLogs && r.editLogs.length > 0) {
-          collected.push(...r.editLogs);
-        }
-      }
-      collected.sort((a, b) => new Date(b.editedAt).getTime() - new Date(a.editedAt).getTime());
-      setLogs(collected);
-    }
-
-    loadLogs();
+    const controller = new AbortController();
+    void loadAuditLogs(records, controller.signal).then((nextLogs) => {
+      if (!controller.signal.aborted) setLogs(nextLogs);
+    });
+    return () => controller.abort();
   }, [records]);
 
   const filteredLogs = useMemo(() => {
@@ -67,15 +74,24 @@ export const AdminAuditLogsTab: React.FC = () => {
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Filtruj wpisy audytu..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-xl text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#FFB200]"
-          />
+        <div className="w-full sm:w-72">
+          <label
+            htmlFor="audit-logs-search"
+            className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1"
+          >
+            Szukaj w dzienniku
+          </label>
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              id="audit-logs-search"
+              type="text"
+              placeholder="Filtruj wpisy audytu..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-xl text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#FFB200]"
+            />
+          </div>
         </div>
       </div>
 

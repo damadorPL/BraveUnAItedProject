@@ -45,7 +45,7 @@ const DesktopHeaderActions: React.FC<DesktopHeaderActionsProps> = ({
     <button
       type="button"
       onClick={onNewCaller}
-      className="flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] shadow-xs hover:shadow transition-all cursor-pointer whitespace-nowrap"
+      className="flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] shadow-xs hover:shadow transition-[background-color,box-shadow] cursor-pointer whitespace-nowrap"
       title="Nowy kontakt"
     >
       <UserPlus className="w-3.5 h-3.5 shrink-0" />
@@ -56,7 +56,7 @@ const DesktopHeaderActions: React.FC<DesktopHeaderActionsProps> = ({
       <button
         type="button"
         onClick={onAdminClick}
-        className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
+        className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-xs ${
           pathname.startsWith("/admin")
             ? "bg-[#FFB200] text-[#2D2A28]"
             : "bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50"
@@ -118,7 +118,7 @@ const DesktopHeaderActions: React.FC<DesktopHeaderActionsProps> = ({
       <button
         type="button"
         onClick={onToggleDarkMode}
-        className="p-1.5 bg-[#242220] hover:bg-[#34302E] text-slate-300 hover:text-white rounded-xl border border-[#3E3A37] transition-all cursor-pointer shrink-0 flex items-center justify-center"
+        className="p-1.5 bg-[#242220] hover:bg-[#34302E] text-slate-300 hover:text-white rounded-xl border border-[#3E3A37] transition-colors cursor-pointer shrink-0 flex items-center justify-center"
         title={isDarkMode ? "Przełącz na tryb jasny" : "Przełącz na tryb ciemny"}
       >
         {isDarkMode ? <Sun className="w-3.5 h-3.5 text-[#FFB200]" /> : <Moon className="w-3.5 h-3.5 text-slate-300" />}
@@ -189,13 +189,14 @@ const MobileHeaderBar: React.FC<MobileHeaderBarProps> = ({
     <button
       type="button"
       onClick={onToggleDarkMode}
-      className="p-1.5 bg-[#242220] hover:bg-[#34302E] text-slate-300 hover:text-white rounded-xl border border-[#3E3A37] transition-all cursor-pointer flex items-center justify-center"
+      className="p-1.5 bg-[#242220] hover:bg-[#34302E] text-slate-300 hover:text-white rounded-xl border border-[#3E3A37] transition-colors cursor-pointer flex items-center justify-center"
       title={isDarkMode ? "Tryb jasny" : "Tryb ciemny"}
     >
       {isDarkMode ? <Sun className="w-4 h-4 text-[#FFB200]" /> : <Moon className="w-4 h-4 text-slate-300" />}
     </button>
 
-    <div
+    <button
+      type="button"
       onClick={onOpenProfile}
       className="flex items-center space-x-1.5 bg-[#242220] border border-[#3E3A37] hover:border-[#FFB200] py-1 px-1.5 rounded-xl cursor-pointer transition-colors"
       title={`Zalogowano: ${currentSpecialist.name} (kliknij, aby edytować profil)`}
@@ -209,14 +210,14 @@ const MobileHeaderBar: React.FC<MobileHeaderBarProps> = ({
       <span className="hidden md:inline text-xs font-bold text-white max-w-[160px] truncate pr-1">
         {currentSpecialist.name}
       </span>
-    </div>
+    </button>
 
     <button
       type="button"
       onClick={onToggleMobileMenu}
       aria-expanded={isMobileMenuOpen}
       aria-label="Otwórz menu nawigacji"
-      className={`p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-center ${
+      className={`p-1.5 sm:p-2 rounded-xl border transition-colors cursor-pointer flex items-center justify-center ${
         isMobileMenuOpen
           ? "bg-[#FFB200] text-[#2D2A28] border-[#FFB200]"
           : "bg-[#242220] text-slate-200 border-[#3E3A37] hover:bg-[#34302E]"
@@ -311,7 +312,7 @@ const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
       <button
         type="button"
         onClick={() => onTabChange("SEARCH")}
-        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
           activeTab === "SEARCH" && !hasSelectedCaller
             ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
             : "text-slate-200 hover:bg-[#2D2A28]"
@@ -327,7 +328,7 @@ const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
       <button
         type="button"
         onClick={() => onTabChange("ALL_RECORDS")}
-        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
           activeTab === "ALL_RECORDS" && !hasSelectedCaller
             ? "bg-[#FFB200] text-[#2D2A28] shadow-xs"
             : "text-slate-200 hover:bg-[#2D2A28]"
@@ -346,7 +347,7 @@ const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
           onClose();
           onOpenReferred();
         }}
-        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-[#2D2A28] transition-all cursor-pointer"
+        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-[#2D2A28] transition-colors cursor-pointer"
       >
         <div className="flex items-center space-x-2.5">
           <Inbox className="w-4 h-4 text-[#FFB200]" />
@@ -462,21 +463,22 @@ export const Header: React.FC = () => {
     <header className="bg-[#2D2A28] text-white shadow-md border-b border-[#3E3A37] sticky top-0 z-40">
       <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-5 py-2">
         <div className="flex items-center justify-between gap-2">
-          <div
+          <button
+            type="button"
             onClick={() => handleTabChange("SEARCH")}
-            className="flex items-center space-x-2 cursor-pointer shrink-0 select-none group"
+            className="flex items-center space-x-2 cursor-pointer shrink-0 select-none group text-left"
           >
             <img src="/synapsis-mark.png" alt="Fundacja SYNAPSIS" className="w-8 h-8 shadow-sm group-hover:scale-105 transition-transform shrink-0" />
             <div>
               <span className="font-black text-sm sm:text-base tracking-tight text-white whitespace-nowrap">Baza Porad</span>
             </div>
-          </div>
+          </button>
 
           <nav className="hidden xl:flex items-center space-x-1 bg-[#242220] p-1 rounded-xl border border-[#3E3A37] shrink-0">
             <button
               type="button"
               onClick={() => handleTabChange("SEARCH")}
-              className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 isSearchActive ? "bg-[#FFB200] text-[#2D2A28] shadow-xs" : "text-slate-300 hover:text-white hover:bg-[#34302E]"
               }`}
             >
@@ -487,7 +489,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => handleTabChange("ALL_RECORDS")}
-              className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 location.pathname === "/records" ? "bg-[#FFB200] text-[#2D2A28] shadow-xs" : "text-slate-300 hover:text-white hover:bg-[#34302E]"
               }`}
             >
@@ -498,7 +500,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsReferredModalOpen(true)}
-              className={`relative flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`relative flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 pendingReferredCount > 0
                   ? "bg-[#FFB200]/20 text-[#FFDF06] border border-[#FFB200]/50 shadow-xs"
                   : "text-slate-300 hover:text-white hover:bg-[#34302E]"

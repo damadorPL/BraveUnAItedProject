@@ -51,6 +51,32 @@ describe("Backend Server & JWT Auth Test Suite", () => {
       expect(res.body.user).toBeDefined();
       expect(res.body.user.email).toBe("admin@synapsis.org.pl");
       expect(res.body.user.isAdmin).toBe(true);
+      const setCookie = res.headers["set-cookie"]?.[0] || "";
+      expect(setCookie).toContain("unaited_pfron_jwt_v1=");
+      expect(setCookie).toContain("HttpOnly");
+    });
+
+    it("GET /api/auth/me should authenticate via HttpOnly cookie and POST /api/auth/logout should clear it", async () => {
+      const loginRes = await request(app)
+        .post("/api/auth/login")
+        .send({
+          email: "admin@synapsis.org.pl",
+          password: "synapsis2026",
+        });
+
+      const cookieHeader = loginRes.headers["set-cookie"]?.[0]?.split(";")[0] || "";
+      expect(cookieHeader).toContain("unaited_pfron_jwt_v1=");
+
+      const meRes = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", cookieHeader);
+      expect(meRes.status).toBe(200);
+      expect(meRes.body.user.email).toBe("admin@synapsis.org.pl");
+
+      const logoutRes = await request(app).post("/api/auth/logout");
+      expect(logoutRes.status).toBe(200);
+      const clearedCookie = logoutRes.headers["set-cookie"]?.[0] || "";
+      expect(clearedCookie).toContain("unaited_pfron_jwt_v1=;");
     });
 
     it("POST /api/auth/login with wrong password should fail with 401", async () => {

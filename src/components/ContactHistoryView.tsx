@@ -148,7 +148,7 @@ const PendingReferralsAlert: React.FC<PendingReferralsAlertProps> = ({
               <button
                 type="button"
                 onClick={onStartAdvice}
-                className="px-3.5 py-1.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-xs hover:shadow transition-all flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-xs hover:shadow transition-[background-color,box-shadow] flex items-center gap-1 cursor-pointer"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Udziel porady</span>
@@ -349,7 +349,7 @@ const TimelineRecordHeader: React.FC<{
           <button
             type="button"
             onClick={() => onShowAuditLog(rec)}
-            className="flex items-center space-x-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-950 dark:text-[#FFDF06] border border-amber-300 dark:border-amber-600/50 rounded-xl text-xs font-bold transition-all cursor-pointer"
+            className="flex items-center space-x-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-950 dark:text-[#FFDF06] border border-amber-300 dark:border-amber-600/50 rounded-xl text-xs font-bold transition-colors cursor-pointer"
             title={`Zobacz historię ${rec.editLogs.length} edycji tego wpisu`}
           >
             <History className="w-3.5 h-3.5 text-amber-700 dark:text-[#FFB200]" />
@@ -361,7 +361,7 @@ const TimelineRecordHeader: React.FC<{
           <button
             type="button"
             onClick={() => onEditRecord(rec)}
-            className="flex items-center space-x-1 px-3 py-1 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-[#FFB200] border border-amber-300 dark:border-amber-600/50 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer ml-1"
+            className="flex items-center space-x-1 px-3 py-1 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-[#FFB200] border border-amber-300 dark:border-amber-600/50 rounded-xl text-xs font-bold transition-colors shadow-2xs cursor-pointer ml-1"
             title={isAdmin ? "Edytuj tę poradę jako Administrator" : "Edytuj swoją poradę"}
           >
             <Edit3 className="w-3.5 h-3.5 text-amber-700 dark:text-[#FFB200]" />
@@ -622,7 +622,7 @@ export const ContactHistoryView: React.FC<Props> = ({ caller }) => {
         <button
           type="button"
           onClick={handleBack}
-          className="flex items-center space-x-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#296B6E] dark:hover:text-[#FFB200] bg-white dark:bg-[#1E1C1A] hover:bg-slate-50 dark:hover:bg-[#282522] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#383431] shadow-sm hover:shadow transition-all cursor-pointer"
+          className="flex items-center space-x-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#296B6E] dark:hover:text-[#FFB200] bg-white dark:bg-[#1E1C1A] hover:bg-slate-50 dark:hover:bg-[#282522] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#383431] shadow-sm hover:shadow transition-[background-color,color,box-shadow] cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>← Wróć do rejestru / wyszukiwania</span>
@@ -632,7 +632,7 @@ export const ContactHistoryView: React.FC<Props> = ({ caller }) => {
           <button
             type="button"
             onClick={() => setEditingCaller(caller)}
-            className="flex items-center space-x-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1C1A] hover:bg-slate-50 dark:hover:bg-[#282522] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold border border-slate-200 dark:border-[#383431] shadow-sm hover:shadow transition-all cursor-pointer"
+            className="flex items-center space-x-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1C1A] hover:bg-slate-50 dark:hover:bg-[#282522] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold border border-slate-200 dark:border-[#383431] shadow-sm hover:shadow transition-[background-color,color,box-shadow] cursor-pointer"
           >
             <Edit3 className="w-4 h-4 text-[#296B6E] dark:text-[#FFB200]" />
             <span>Edytuj kartotekę</span>
@@ -641,7 +641,7 @@ export const ContactHistoryView: React.FC<Props> = ({ caller }) => {
           <button
             type="button"
             onClick={() => setIsNewRecordModalOpen(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-md hover:shadow-lg transition-all cursor-pointer"
+            className="flex items-center space-x-2 px-4 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-md hover:shadow-lg transition-[background-color,box-shadow] cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Dodaj nową poradę</span>
@@ -681,7 +681,7 @@ export const ContactHistoryView: React.FC<Props> = ({ caller }) => {
           <button
             type="button"
             onClick={() => setActiveViewMode("TIMELINE")}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               activeViewMode === "TIMELINE"
                 ? "bg-[#2D2A28] dark:bg-[#FFB200] text-[#FFB200] dark:text-[#2D2A28] shadow-sm"
                 : "bg-white dark:bg-[#1E1C1A] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] border border-slate-200 dark:border-[#383431]"
@@ -694,7 +694,7 @@ export const ContactHistoryView: React.FC<Props> = ({ caller }) => {
           <button
             type="button"
             onClick={() => setActiveViewMode("DOCS")}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               activeViewMode === "DOCS"
                 ? "bg-[#2D2A28] dark:bg-[#FFB200] text-[#FFB200] dark:text-[#2D2A28] shadow-sm"
                 : "bg-white dark:bg-[#1E1C1A] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282522] border border-slate-200 dark:border-[#383431]"

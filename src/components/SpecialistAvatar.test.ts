@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeAvatarUrl } from "./SpecialistAvatar";
+import { sanitizeAvatarUrl } from "../utils/avatarUrl";
 
 describe("sanitizeAvatarUrl", () => {
   it("allows valid https and http URLs and preserves query parameters", () => {

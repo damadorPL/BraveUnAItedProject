@@ -133,7 +133,7 @@ const ImportAnalysisReport: React.FC<ImportAnalysisReportProps> = ({
           type="button"
           onClick={onApply}
           disabled={stats.validRows === 0}
-          className="flex items-center space-x-2 px-5 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] disabled:opacity-50 text-[#2D2A28] rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer disabled:cursor-not-allowed"
+          className="flex items-center space-x-2 px-5 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] disabled:opacity-50 text-[#2D2A28] rounded-xl text-xs font-black transition-colors shadow-xs cursor-pointer disabled:cursor-not-allowed"
         >
           <span>Zatwierdź i zaimportuj {stats.validRows} wpisów</span>
           <ArrowRight className="w-4 h-4" />
@@ -152,7 +152,7 @@ export const AdminImportTab: React.FC = () => {
   const [parsing, setParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [migrationResult, setMigrationResult] = useState<ParsedMigrationResult | null>(null);
-  const [valueResolutions, setValueResolutions] = useState<Record<string, string>>({});
+  const valueResolutionsRef = useRef<Record<string, string>>({});
   const [duplicateResolutions, setDuplicateResolutions] = useState<Record<string, "merge" | "separate">>({});
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -163,7 +163,7 @@ export const AdminImportTab: React.FC = () => {
     setFile(selectedFile);
     setParsing(true);
     setMigrationResult(null);
-    setValueResolutions({});
+    valueResolutionsRef.current = {};
     setDuplicateResolutions({});
     setIsSuccess(false);
 
@@ -185,7 +185,7 @@ export const AdminImportTab: React.FC = () => {
   const handleApply = () => {
     if (!migrationResult || migrationResult.stats.validRows === 0) return;
     const { callers: finalCallers, records: finalRecords } = finalizeImport(migrationResult, {
-      values: valueResolutions,
+      values: valueResolutionsRef.current,
       duplicates: duplicateResolutions,
     });
     applyBulkImport(finalCallers, finalRecords);
@@ -196,7 +196,7 @@ export const AdminImportTab: React.FC = () => {
   const handleReset = () => {
     setFile(null);
     setMigrationResult(null);
-    setValueResolutions({});
+    valueResolutionsRef.current = {};
     setDuplicateResolutions({});
     setIsSuccess(false);
     setError(null);
@@ -221,7 +221,7 @@ export const AdminImportTab: React.FC = () => {
           <button
             type="button"
             onClick={() => downloadExcelTemplate()}
-            className="flex items-center space-x-2 px-3.5 py-2 bg-slate-100 dark:bg-[#282522] hover:bg-slate-200 dark:hover:bg-[#34302D] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#3E3A37] rounded-xl text-xs font-bold transition-all shadow-2xs shrink-0 cursor-pointer"
+            className="flex items-center space-x-2 px-3.5 py-2 bg-slate-100 dark:bg-[#282522] hover:bg-slate-200 dark:hover:bg-[#34302D] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#3E3A37] rounded-xl text-xs font-bold transition-colors shadow-2xs shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Pobierz wzorzec arkusza (.xlsx)</span>
@@ -246,7 +246,7 @@ export const AdminImportTab: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="px-5 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
           >
             Zaimportuj kolejny plik
           </button>
@@ -254,6 +254,8 @@ export const AdminImportTab: React.FC = () => {
       ) : (
         <>
           <div
+            role="button"
+            tabIndex={0}
             onDragOver={(e) => {
               e.preventDefault();
               setDragActive(true);
@@ -261,7 +263,13 @@ export const AdminImportTab: React.FC = () => {
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
             onClick={() => inputRef.current?.click()}
-            className={`border-2 border-dashed rounded-3xl p-10 text-center cursor-pointer transition-all ${
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                inputRef.current?.click();
+              }
+            }}
+            className={`border-2 border-dashed rounded-3xl p-10 text-center cursor-pointer transition-colors ${
               dragActive
                 ? "border-[#FFB200] bg-[#FFB200]/10"
                 : "border-slate-300 dark:border-[#383431] hover:border-[#FFB200] bg-white dark:bg-[#1E1C1A]"

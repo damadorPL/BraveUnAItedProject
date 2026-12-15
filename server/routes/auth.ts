@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { dbManager } from "../db/index.js";
 import {
+  AUTH_COOKIE_NAME,
   authenticateJWT,
   AuthenticatedRequest,
   generateJWT,
@@ -54,6 +55,14 @@ authRouter.post("/login", validateBody(loginSchema), async (req, res) => {
       isAdmin: Boolean(specialist.isAdmin),
     });
 
+    res.cookie(AUTH_COOKIE_NAME, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
     res.json({
       token,
       user: specialist,
@@ -62,6 +71,16 @@ authRouter.post("/login", validateBody(loginSchema), async (req, res) => {
   } catch (err: any) {
     res.status(500).json({ error: err.message || "Wystąpił błąd podczas logowania." });
   }
+});
+
+authRouter.post("/logout", (_req, res) => {
+  res.clearCookie(AUTH_COOKIE_NAME, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+  res.json({ success: true, message: "Wylogowano pomyślnie" });
 });
 
 authRouter.get("/specialists", async (_req, res) => {

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Specialist } from "../types";
 import {
   findSpecialistByEmail,
@@ -9,13 +9,11 @@ import {
   isPasswordSecure,
 } from "../services/auth";
 import { savePasswordOverride } from "../services/storage";
-import { SpecialistAvatar } from "./SpecialistAvatar";
+import { RecognizedSpecialistBadge } from "./RecognizedSpecialistBadge";
 import {
   X,
   Mail,
   KeyRound,
-  ShieldCheck,
-  UserCheck,
   AlertCircle,
   Eye,
   EyeOff,
@@ -60,40 +58,16 @@ const ResetEmailStep: React.FC<ResetEmailStepProps> = ({
       id="reset-email"
       type="email"
       autoComplete="username"
-      autoFocus
       value={email}
       onChange={(e) => onEmailChange(e.target.value)}
       placeholder="np. imie.nazwisko@synapsis.org.pl"
       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#FFB200] focus:border-[#FFB200] transition-colors"
     />
 
-    {recognized && (
-      <div
-        className="mt-2 flex items-center space-x-3 bg-[#E6F3F3] border border-[#296B6E]/25 rounded-xl px-3 py-2 animate-in fade-in"
-        role="status"
-      >
-        <SpecialistAvatar
-          name={recognized.name}
-          avatarBg={recognized.avatarBg}
-          avatarUrl={recognized.avatarUrl}
-          className="w-8 h-8 rounded-full text-[10px] font-black shrink-0"
-        />
-        <div className="min-w-0">
-          <div className="text-xs font-bold text-slate-900 truncate">{recognized.name}</div>
-          {recognized.isAdmin ? (
-            <div className="flex items-center gap-1 text-[11px] font-bold text-amber-800">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span>Administrator</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1 text-[11px] font-bold text-[#1F5254]">
-              <UserCheck className="w-3.5 h-3.5 shrink-0" />
-              <span>Dyżurujący specjalista • {recognized.title}</span>
-            </div>
-          )}
-        </div>
-      </div>
-    )}
+    <RecognizedSpecialistBadge
+      specialist={recognized}
+      avatarClassName="w-8 h-8 rounded-full text-[10px] font-black shrink-0"
+    />
 
     {error && (
       <div
@@ -107,7 +81,7 @@ const ResetEmailStep: React.FC<ResetEmailStepProps> = ({
 
     <button
       type="submit"
-      className="mt-4 w-full flex items-center justify-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-sm font-black shadow-xs hover:shadow transition-all cursor-pointer"
+      className="mt-4 w-full flex items-center justify-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-sm font-black shadow-xs hover:shadow transition-[background-color,box-shadow] cursor-pointer"
     >
       <Send className="w-4 h-4" />
       <span>Wyślij kod weryfikacyjny</span>
@@ -179,7 +153,6 @@ const ResetCodeStep: React.FC<ResetCodeStepProps> = ({
           type="text"
           inputMode="numeric"
           autoComplete="one-time-code"
-          autoFocus
           maxLength={6}
           value={codeInput}
           onChange={(e) => onCodeChange(e.target.value.replace(/\D/g, ""))}
@@ -234,7 +207,7 @@ const ResetCodeStep: React.FC<ResetCodeStepProps> = ({
                 {[1, 2, 3, 4].map((level) => (
                   <div
                     key={level}
-                    className={`h-full rounded-full transition-all duration-300 ${
+                    className={`h-full rounded-full transition-[background-color,box-shadow] duration-300 ${
                       passwordStrength.score >= level ? passwordStrength.scoreColor : "bg-slate-200"
                     }`}
                   />
@@ -293,7 +266,7 @@ const ResetCodeStep: React.FC<ResetCodeStepProps> = ({
 
       <button
         type="submit"
-        className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-sm font-black shadow-xs hover:shadow transition-all cursor-pointer"
+        className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-sm font-black shadow-xs hover:shadow transition-[background-color,box-shadow] cursor-pointer"
       >
         <KeyRound className="w-4 h-4" />
         <span>Ustaw nowe hasło</span>
@@ -383,16 +356,36 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
     onSuccess(successEmail);
   };
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !isOpen) return;
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="reset-title"
-        className="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-7"
-      >
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="reset-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        resetAndClose();
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 border-0 overflow-visible backdrop:bg-slate-900/60 backdrop:backdrop-blur-xs open:animate-in open:fade-in"
+    >
+      <div className="w-full bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-7">
         <div className="flex items-start justify-between mb-1">
           <h2 id="reset-title" className="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-[#296B6E]" />
@@ -453,6 +446,6 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
           />
         )}
       </div>
-    </div>
+    </dialog>
   );
 };

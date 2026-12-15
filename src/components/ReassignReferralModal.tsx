@@ -190,7 +190,7 @@ const ReassignModalForm: React.FC<{
             <button
               type="submit"
               disabled={isSaving || !selectedSpecialistId}
-              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-xs hover:shadow transition-all cursor-pointer flex items-center space-x-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-xs hover:shadow transition-[background-color,box-shadow] cursor-pointer flex items-center space-x-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <UserCheck className="w-3.5 h-3.5" />
               <span>{isSaving ? "Zapisywanie..." : "Zapisz i przepisz sprawę"}</span>

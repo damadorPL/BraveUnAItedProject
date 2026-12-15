@@ -84,7 +84,7 @@ const ReferredCaseCard: React.FC<ReferredCaseCardProps> = ({
   const status = rec.referredStatus || "OCZEKUJĄCA";
 
   return (
-    <div className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-3xl p-5 shadow-xs hover:shadow-md transition-all space-y-3.5">
+    <div className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] rounded-3xl p-5 shadow-xs hover:shadow-md transition-shadow space-y-3.5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#2C2927]">
         <div>
           <div className="flex items-center space-x-2.5">
@@ -195,7 +195,7 @@ const ReferredCaseCard: React.FC<ReferredCaseCardProps> = ({
               <button
                 type="button"
                 onClick={() => onStartConsultation(caller.id)}
-                className="flex items-center space-x-1.5 px-4 py-1.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black text-xs shadow-sm hover:shadow transition-all cursor-pointer"
+                className="flex items-center space-x-1.5 px-4 py-1.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black text-xs shadow-sm hover:shadow transition-[background-color,box-shadow] cursor-pointer"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Zarejestruj swoją poradę</span>

@@ -2,11 +2,8 @@ import React, { useState, useMemo } from "react";
 import { useApp, useCurrentSpecialist } from "../context/AppContext";
 import { ConfirmModal } from "./ConfirmModal";
 import { ShieldCheck, Users, GitMerge, X } from "lucide-react";
-import {
-  AdminMergeContactsTab,
-  ConfirmModalConfig,
-  findPotentialDuplicates,
-} from "./AdminMergeContactsTab";
+import { AdminMergeContactsTab } from "./AdminMergeContactsTab";
+import { ConfirmModalConfig, findPotentialDuplicates } from "../utils/adminMergeUtils";
 import { AdminSpecialistsTab } from "./AdminSpecialistsTab";
 
 interface AdminPanelModalProps {

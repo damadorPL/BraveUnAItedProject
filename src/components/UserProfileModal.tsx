@@ -44,10 +44,10 @@ const UserProfileAvatarSection: React.FC<UserProfileAvatarSectionProps> = ({
   return (
     <>
       <div>
-        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+        <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
           <Camera className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
           <span>Zdjęcie profilowe (awatar)</span>
-        </label>
+        </span>
         <div className="flex items-center gap-3">
           <SpecialistAvatar
             name={displayName}
@@ -97,17 +97,17 @@ const UserProfileAvatarSection: React.FC<UserProfileAvatarSectionProps> = ({
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+        <span id="user-profile-avatar-color-label" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
           <Palette className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
           <span>Kolor identyfikatora / awatara (gdy brak zdjęcia)</span>
-        </label>
-        <div className="flex items-center gap-2 flex-wrap">
+        </span>
+        <div role="group" aria-labelledby="user-profile-avatar-color-label" className="flex items-center gap-2 flex-wrap">
           {AVATAR_COLOR_OPTIONS.map((opt) => (
             <button
               key={opt.class}
               type="button"
               onClick={() => onSelectAvatarBg(opt.class)}
-              className={`w-7 h-7 rounded-xl ${opt.class} flex items-center justify-center transition-all cursor-pointer ${
+              className={`w-7 h-7 rounded-xl ${opt.class} flex items-center justify-center transition-colors cursor-pointer ${
                 avatarBg === opt.class
                   ? "ring-2 ring-offset-2 ring-[#FFB200] scale-110 shadow-sm"
                   : "opacity-75 hover:opacity-100"
@@ -268,12 +268,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+            <label htmlFor="user-profile-name" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
               Imię i nazwisko / Tytuł naukowy *
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-3 pointer-events-none" />
               <input
+                id="user-profile-name"
                 type="text"
                 required
                 value={form.name}
@@ -285,12 +286,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+            <label htmlFor="user-profile-email" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
               Adres e-mail (do powiadomień o przekazanych sprawach) *
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-[#296B6E] dark:text-teal-400 absolute left-3 top-3 pointer-events-none" />
               <input
+                id="user-profile-email"
                 type="email"
                 required
                 value={form.email}
@@ -306,12 +308,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+              <label htmlFor="user-profile-title" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                 Tytuł zawodowy
               </label>
               <div className="relative">
                 <Award className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-3 pointer-events-none" />
                 <input
+                  id="user-profile-title"
                   type="text"
                   value={form.title}
                   onChange={(e) => form.setTitle(e.target.value)}
@@ -322,12 +325,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+              <label htmlFor="user-profile-role" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                 Rola / Specjalizacja
               </label>
               <div className="relative">
                 <Briefcase className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-3 pointer-events-none" />
                 <input
+                  id="user-profile-role"
                   type="text"
                   value={form.role}
                   onChange={(e) => form.setRole(e.target.value)}
@@ -379,7 +383,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-sm transition-all cursor-pointer"
+              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl text-xs font-black shadow-sm transition-colors cursor-pointer"
             >
               Zapisz zmiany w profilu
             </button>

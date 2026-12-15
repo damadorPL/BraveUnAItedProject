@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import {
   addMonths,
   subMonths,
@@ -24,7 +24,15 @@ interface Props {
   label?: string;
 }
 
-const WEEKDAY_LABELS = ["p", "w", "ś", "c", "p", "s", "n"];
+const WEEKDAY_LABELS = [
+  { key: "pn", label: "p" },
+  { key: "wt", label: "w" },
+  { key: "sr", label: "ś" },
+  { key: "cz", label: "c" },
+  { key: "pt", label: "p" },
+  { key: "sb", label: "s" },
+  { key: "nd", label: "n" },
+];
 
 function formatRangeDisplayLabel(from: Date | null, to: Date | null): string {
   if (!from) return "Wybierz zakres dat";
@@ -98,9 +106,9 @@ const CalendarPopover: React.FC<CalendarPopoverProps> = ({
       </div>
 
       <div className="grid grid-cols-7">
-        {WEEKDAY_LABELS.map((d, i) => (
-          <span key={i} className="text-[10px] font-bold text-slate-600 dark:text-slate-400 text-center pb-1">
-            {d}
+        {WEEKDAY_LABELS.map((d) => (
+          <span key={d.key} className="text-[10px] font-bold text-slate-600 dark:text-slate-400 text-center pb-1">
+            {d.label}
           </span>
         ))}
 
@@ -181,36 +189,36 @@ export const DateRangePicker: React.FC<Props> = ({ dateFrom, dateTo, onChange, l
     setIsOpen(false);
   };
 
+  const labelId = useId();
   return (
     <div ref={containerRef} className="relative">
-      <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+      <span id={labelId} className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
         <CalendarDays className="w-3 h-3 text-slate-500 dark:text-slate-400" />
         {label}
-      </label>
+      </span>
 
-      <button
-        type="button"
-        onClick={() => setIsOpen((v) => !v)}
-        className="inline-flex items-center justify-between gap-3 bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl p-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-[#FFB200] focus:outline-none cursor-pointer hover:bg-slate-100 dark:hover:bg-[#201D1B] transition-colors"
-      >
-        <span className={`truncate text-left ${!from ? "text-slate-500 dark:text-slate-400" : "font-medium"}`}>
-          {formatRangeDisplayLabel(from, to)}
-        </span>
+      <div className="inline-flex items-center gap-1 bg-slate-50 dark:bg-[#141312] border border-slate-300 dark:border-[#4A4542] rounded-xl text-xs text-slate-900 dark:text-slate-100 focus-within:ring-2 focus-within:ring-[#FFB200] hover:bg-slate-100 dark:hover:bg-[#201D1B] transition-colors">
+        <button
+          type="button"
+          aria-labelledby={labelId}
+          onClick={() => setIsOpen((v) => !v)}
+          className="flex-1 min-w-0 p-2 text-left focus:outline-none cursor-pointer"
+        >
+          <span className={`block truncate ${!from ? "text-slate-500 dark:text-slate-400" : "font-medium"}`}>
+            {formatRangeDisplayLabel(from, to)}
+          </span>
+        </button>
         {(from || to) && (
-          <span
-            role="button"
-            tabIndex={-1}
-            onClick={(e) => {
-              e.stopPropagation();
-              onChange("", "");
-            }}
+          <button
+            type="button"
+            onClick={() => onChange("", "")}
             aria-label="Wyczyść zakres dat"
-            className="text-slate-500 dark:text-slate-400 hover:text-rose-600 ml-2 shrink-0 cursor-pointer"
+            className="text-slate-500 dark:text-slate-400 hover:text-rose-600 pr-2 shrink-0 cursor-pointer focus:outline-none focus-visible:text-rose-600"
           >
             <X className="w-3.5 h-3.5" />
-          </span>
+          </button>
         )}
-      </button>
+      </div>
 
       {isOpen && (
         <CalendarPopover

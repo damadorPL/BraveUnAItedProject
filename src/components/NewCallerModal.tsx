@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp, useCurrentSpecialist } from "../context/AppContext";
 import {
@@ -77,7 +77,9 @@ const NewCallerRecordSection: React.FC<NewCallerRecordSectionProps> = ({
   onChangeReferredNote,
   attachments,
   onChangeAttachments,
-}) => (
+}) => {
+  const selectedAreasSet = new Set(guidanceAreas);
+  return (
   <div className="bg-indigo-50/40 dark:bg-[#161514] p-4 rounded-2xl border border-indigo-100 dark:border-[#2C2927] space-y-3">
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
       <div>
@@ -114,12 +116,12 @@ const NewCallerRecordSection: React.FC<NewCallerRecordSectionProps> = ({
     </div>
 
     <div>
-      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+      <span id="new-caller-guidance-area-label" className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
         Obszar, którego dotyczy porada (wybór wielokrotny):
-      </label>
-      <div className="flex flex-wrap gap-1.5">
+      </span>
+      <div role="group" aria-labelledby="new-caller-guidance-area-label" className="flex flex-wrap gap-1.5">
         {(GUIDANCE_AREAS_MAP[guidanceType] || []).map((area) => {
-          const isSel = guidanceAreas.includes(area);
+          const isSel = selectedAreasSet.has(area);
           return (
             <button
               type="button"
@@ -140,10 +142,10 @@ const NewCallerRecordSection: React.FC<NewCallerRecordSectionProps> = ({
 
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
       <div>
-        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+        <span id="new-caller-contact-type-label" className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
           Rodzaj kontaktu (wielokrotny):
-        </label>
-        <div className="flex flex-wrap gap-1.5">
+        </span>
+        <div role="group" aria-labelledby="new-caller-contact-type-label" className="flex flex-wrap gap-1.5">
           {CONTACT_TYPES.map((ct) => {
             const sel = contactTypes.includes(ct);
             return (
@@ -165,10 +167,10 @@ const NewCallerRecordSection: React.FC<NewCallerRecordSectionProps> = ({
       </div>
 
       <div>
-        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+        <span id="new-caller-subject-target-label" className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
           Kogo dotyczy porada (wielokrotny):
-        </label>
-        <div className="flex flex-wrap gap-1.5">
+        </span>
+        <div role="group" aria-labelledby="new-caller-subject-target-label" className="flex flex-wrap gap-1.5">
           {SUBJECT_TARGETS.map((st) => {
             const sel = subjectTargets.includes(st);
             return (
@@ -191,10 +193,11 @@ const NewCallerRecordSection: React.FC<NewCallerRecordSectionProps> = ({
     </div>
 
     <div>
-      <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+      <label htmlFor="new-caller-advice-description" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
         Rodzaj porady (krótki opis, czego dotyczyła):
       </label>
       <textarea
+        id="new-caller-advice-description"
         rows={2}
         value={adviceDescription}
         onChange={(e) => onAdviceDescriptionChange(e.target.value)}
@@ -204,8 +207,9 @@ const NewCallerRecordSection: React.FC<NewCallerRecordSectionProps> = ({
     </div>
 
     <div>
-      <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Uwagi i zalecenia:</label>
+      <label htmlFor="new-caller-notes" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Uwagi i zalecenia:</label>
       <textarea
+        id="new-caller-notes"
         rows={2}
         value={notes}
         onChange={(e) => onNotesChange(e.target.value)}
@@ -232,7 +236,8 @@ const NewCallerRecordSection: React.FC<NewCallerRecordSectionProps> = ({
       />
     </div>
   </div>
-);
+  );
+};
 
 interface NewCallerIdentityFieldsProps {
   firstName: string;
@@ -278,8 +283,9 @@ const NewCallerIdentityFields: React.FC<NewCallerIdentityFieldsProps> = ({
   <>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
       <div>
-        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Imię (opcjonalnie):</label>
+        <label htmlFor="new-caller-first-name" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Imię (opcjonalnie):</label>
         <input
+          id="new-caller-first-name"
           type="text"
           value={firstName}
           onChange={(e) => onFirstNameChange(e.target.value)}
@@ -289,10 +295,11 @@ const NewCallerIdentityFields: React.FC<NewCallerIdentityFieldsProps> = ({
       </div>
 
       <div>
-        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+        <label htmlFor="new-caller-last-name" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
           Nazwisko lub pseudonim <span className="text-red-500">*</span>:
         </label>
         <input
+          id="new-caller-last-name"
           required
           type="text"
           value={lastName}
@@ -305,8 +312,9 @@ const NewCallerIdentityFields: React.FC<NewCallerIdentityFieldsProps> = ({
 
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
       <div>
-        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Numer telefonu:</label>
+        <label htmlFor="new-caller-phone" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Numer telefonu:</label>
         <input
+          id="new-caller-phone"
           type="text"
           value={phoneNumber}
           onChange={(e) => onPhoneNumberChange(e.target.value)}
@@ -334,8 +342,9 @@ const NewCallerIdentityFields: React.FC<NewCallerIdentityFieldsProps> = ({
       </div>
 
       <div>
-        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Miejscowość:</label>
+        <label htmlFor="new-caller-city" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Miejscowość:</label>
         <input
+          id="new-caller-city"
           type="text"
           value={city}
           onChange={(e) => onCityChange(e.target.value)}
@@ -346,10 +355,10 @@ const NewCallerIdentityFields: React.FC<NewCallerIdentityFieldsProps> = ({
     </div>
 
     <div>
-      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-[11px]">
+      <span id="new-caller-beneficiary-label" className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-[11px]">
         Kim jest beneficjent (wybór wielokrotny):
-      </label>
-      <div className="flex flex-wrap gap-2">
+      </span>
+      <div role="group" aria-labelledby="new-caller-beneficiary-label" className="flex flex-wrap gap-2">
         {BENEFICIARY_TYPES.map((b) => {
           const isSel = beneficiaryTypes.includes(b);
           return (
@@ -414,10 +423,11 @@ const NewCallerIdentityFields: React.FC<NewCallerIdentityFieldsProps> = ({
     </div>
 
     <div>
-      <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+      <label htmlFor="new-caller-tags" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
         Tagi / słowa kluczowe (po przecinku):
       </label>
       <input
+        id="new-caller-tags"
         type="text"
         value={tagInput}
         onChange={(e) => onTagInputChange(e.target.value)}
@@ -465,7 +475,7 @@ export const NewCallerModal: React.FC = () => {
   const [callDate, setCallDate] = useState<string>(() => todayDateInputValue());
   const [contactTypes, setContactTypes] = useState<ContactType[]>(["telefon"]);
   const [subjectTargets, setSubjectTargets] = useState<SubjectTarget[]>(["dziecko"]);
-  const [referredTo, setReferredTo] = useState("");
+  const referredToRef = useRef("");
   const [referredSpecialistId, setReferredSpecialistId] = useState("");
   const [referredNote, setReferredNote] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -538,7 +548,7 @@ export const NewCallerModal: React.FC = () => {
         guidanceAreas: guidanceAreas.length > 0 ? guidanceAreas : [defaultAreas[0]],
         adviceDescription: adviceDescription.trim(),
         notes: notes.trim(),
-        referredTo: referredTo.trim(),
+        referredTo: referredToRef.current.trim(),
         referredSpecialistId: referredSpecialistId || undefined,
         referredNote: referredNote.trim() || undefined,
         attachments,
@@ -560,7 +570,7 @@ export const NewCallerModal: React.FC = () => {
     setCallDate(todayDateInputValue());
     setContactTypes(["telefon"]);
     setSubjectTargets(["dziecko"]);
-    setReferredTo("");
+    referredToRef.current = "";
     setReferredSpecialistId("");
     setReferredNote("");
     setAttachments([]);
@@ -653,10 +663,10 @@ export const NewCallerModal: React.FC = () => {
                 onSelectSpecialist={(spec) => {
                   if (spec) {
                     setReferredSpecialistId(spec.id);
-                    setReferredTo(spec.name);
+                    referredToRef.current = spec.name;
                   } else {
                     setReferredSpecialistId("");
-                    setReferredTo("");
+                    referredToRef.current = "";
                   }
                 }}
                 referredNote={referredNote}
@@ -677,7 +687,7 @@ export const NewCallerModal: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+              className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-[background-color,box-shadow] flex items-center space-x-1.5 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Utwórz kartotekę</span>

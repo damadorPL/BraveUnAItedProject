@@ -95,7 +95,7 @@ const SearchPendingHandoffsBanner: React.FC<SearchPendingHandoffsBannerProps> = 
         return (
           <div
             key={rec.id}
-            className="bg-white dark:bg-[#1E1C1A] border border-amber-200 dark:border-[#383431] hover:border-[#FFB200] rounded-2xl p-3.5 shadow-2xs hover:shadow-sm transition-all space-y-2 flex flex-col justify-between"
+            className="bg-white dark:bg-[#1E1C1A] border border-amber-200 dark:border-[#383431] hover:border-[#FFB200] rounded-2xl p-3.5 shadow-2xs hover:shadow-sm transition-[border-color,box-shadow] space-y-2 flex flex-col justify-between"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
@@ -232,11 +232,12 @@ const SearchCallerCard: React.FC<SearchCallerCardProps> = ({
   onOpen,
   onEdit,
 }) => (
-  <div
-    onClick={() => onOpen(caller.id)}
-    className="bg-white dark:bg-[#242220] border border-slate-200 dark:border-[#3E3A37] hover:border-[#296B6E] dark:hover:border-[#296B6E] hover:shadow-md rounded-2xl p-4 transition-all cursor-pointer group flex flex-col justify-between"
-  >
-    <div>
+  <div className="bg-white dark:bg-[#242220] border border-slate-200 dark:border-[#3E3A37] hover:border-[#296B6E] dark:hover:border-[#296B6E] hover:shadow-md rounded-2xl p-4 transition-[border-color,box-shadow] group flex flex-col justify-between">
+    <button
+      type="button"
+      onClick={() => onOpen(caller.id)}
+      className="text-left w-full cursor-pointer"
+    >
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#296B6E] dark:group-hover:text-teal-400 transition-colors">
@@ -272,17 +273,20 @@ const SearchCallerCard: React.FC<SearchCallerCardProps> = ({
           </span>
         </div>
       )}
-    </div>
+    </button>
 
     <div className="mt-3 pt-2 flex items-center justify-between text-xs font-bold text-[#296B6E] dark:text-teal-400 border-t border-slate-100 dark:border-[#34302E]">
-      <span>Otwórz kartotekę &rarr;</span>
       <button
         type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onEdit(caller);
-        }}
-        className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#34302E]"
+        onClick={() => onOpen(caller.id)}
+        className="cursor-pointer hover:underline"
+      >
+        Otwórz kartotekę &rarr;
+      </button>
+      <button
+        type="button"
+        onClick={() => onEdit(caller)}
+        className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#34302E] cursor-pointer"
         title="Edytuj kartotekę"
       >
         <Edit3 className="w-3.5 h-3.5" />

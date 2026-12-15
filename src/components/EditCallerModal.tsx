@@ -50,11 +50,11 @@ const EditCallerDisabilitySection: React.FC<EditCallerDisabilitySectionProps> = 
 }) => (
   <div className="bg-slate-50 dark:bg-[#141312] border border-slate-200 dark:border-[#383431] rounded-2xl p-4 space-y-3">
     <div>
-      <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1">
+      <span id="edit-caller-disability-label" className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1">
         <Award className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
         <span>Posiadanie orzeczenia o niepełnosprawności:</span>
-      </label>
-      <div className="grid grid-cols-3 gap-2">
+      </span>
+      <div role="group" aria-labelledby="edit-caller-disability-label" className="grid grid-cols-3 gap-2">
         {[
           { value: "tak", label: "Tak (posiada)" },
           { value: "nie", label: "Nie posiada" },
@@ -254,8 +254,9 @@ export const EditCallerModal: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Imię (opcjonalnie):</label>
+              <label htmlFor="edit-caller-first-name" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Imię (opcjonalnie):</label>
               <input
+                id="edit-caller-first-name"
                 type="text"
                 value={form.firstName}
                 onChange={(e) => form.setFirstName(e.target.value)}
@@ -265,8 +266,9 @@ export const EditCallerModal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Nazwisko / Identyfikator *</label>
+              <label htmlFor="edit-caller-last-name" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Nazwisko / Identyfikator *</label>
               <input
+                id="edit-caller-last-name"
                 required
                 type="text"
                 value={form.lastName}
@@ -279,11 +281,12 @@ export const EditCallerModal: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+              <label htmlFor="edit-caller-phone" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
                 <Phone className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span>Numer telefonu:</span>
               </label>
               <input
+                id="edit-caller-phone"
                 type="text"
                 value={form.phoneNumber}
                 onChange={(e) => form.setPhoneNumber(e.target.value)}
@@ -293,11 +296,12 @@ export const EditCallerModal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+              <label htmlFor="edit-caller-city" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span>Miejscowość / Miasto:</span>
               </label>
               <input
+                id="edit-caller-city"
                 type="text"
                 value={form.city}
                 onChange={(e) => form.setCity(e.target.value)}
@@ -326,11 +330,11 @@ export const EditCallerModal: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1">
+            <span id="edit-caller-beneficiary-label" className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-[#296B6E] dark:text-[#FFB200]" />
               <span>Kim jest beneficjent (można zaznaczyć kilka):</span>
-            </label>
-            <div className="flex flex-wrap gap-2">
+            </span>
+            <div role="group" aria-labelledby="edit-caller-beneficiary-label" className="flex flex-wrap gap-2">
               {BENEFICIARY_TYPES.map((b) => {
                 const isChecked = form.beneficiaryTypes.includes(b);
                 return (
@@ -338,7 +342,7 @@ export const EditCallerModal: React.FC = () => {
                     key={b}
                     type="button"
                     onClick={() => form.toggleBeneficiary(b)}
-                    className={`px-3 py-1.5 rounded-xl font-bold transition-all text-xs flex items-center space-x-1.5 cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl font-bold transition-[background-color,box-shadow] text-xs flex items-center space-x-1.5 cursor-pointer ${
                       isChecked
                         ? "bg-[#2D2A28] dark:bg-[#FFB200] text-[#FFB200] dark:text-[#2D2A28] shadow-xs"
                         : "bg-slate-50 dark:bg-[#141312] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#383431] hover:bg-slate-100 dark:hover:bg-[#2A2724]"
@@ -360,11 +364,12 @@ export const EditCallerModal: React.FC = () => {
           />
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+            <label htmlFor="edit-caller-tags" className="block font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
               <Tag className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
               <span>Tagi i słowa kluczowe (oddzielone przecinkami):</span>
             </label>
             <input
+              id="edit-caller-tags"
               type="text"
               value={form.tagInput}
               onChange={(e) => form.setTagInput(e.target.value)}
@@ -414,7 +419,7 @@ export const EditCallerModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={form.isSubmitting}
-                className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+                className="px-5 py-2 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-black shadow-md hover:shadow-lg transition-[background-color,box-shadow] flex items-center space-x-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Zapisz zmiany w kartotece</span>

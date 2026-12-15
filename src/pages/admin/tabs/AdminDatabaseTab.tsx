@@ -21,9 +21,8 @@ const DatabaseEngineCards: React.FC<{
   onSelect: (engine: "sqlite" | "postgres") => void;
 }> = ({ engine, onSelect }) => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div
-      onClick={() => onSelect("sqlite")}
-      className={`p-5 rounded-3xl border-2 transition-all cursor-pointer ${
+    <label
+      className={`block p-5 rounded-3xl border-2 transition-all cursor-pointer ${
         engine === "sqlite"
           ? "border-[#FFB200] bg-amber-50/20 dark:bg-[#252018] shadow-xs"
           : "border-slate-200 dark:border-[#383431] bg-white dark:bg-[#1E1C1A] hover:border-slate-300"
@@ -48,11 +47,10 @@ const DatabaseEngineCards: React.FC<{
           className="text-[#FFB200] focus:ring-[#FFB200] w-4 h-4"
         />
       </div>
-    </div>
+    </label>
 
-    <div
-      onClick={() => onSelect("postgres")}
-      className={`p-5 rounded-3xl border-2 transition-all cursor-pointer ${
+    <label
+      className={`block p-5 rounded-3xl border-2 transition-all cursor-pointer ${
         engine === "postgres"
           ? "border-[#FFB200] bg-amber-50/20 dark:bg-[#252018] shadow-xs"
           : "border-slate-200 dark:border-[#383431] bg-white dark:bg-[#1E1C1A] hover:border-slate-300"
@@ -77,7 +75,7 @@ const DatabaseEngineCards: React.FC<{
           className="text-[#FFB200] focus:ring-[#FFB200] w-4 h-4"
         />
       </div>
-    </div>
+    </label>
   </div>
 );
 
@@ -201,10 +199,11 @@ const DatabaseConnectionForm: React.FC<DatabaseConnectionFormProps> = ({
 
     {engine === "sqlite" ? (
       <div>
-        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+        <label htmlFor="db-sqlite-path" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
           Ścieżka do pliku bazy SQLite
         </label>
         <input
+          id="db-sqlite-path"
           type="text"
           required
           value={sqlitePath}
@@ -219,10 +218,11 @@ const DatabaseConnectionForm: React.FC<DatabaseConnectionFormProps> = ({
     ) : (
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="db-postgres-url" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             PostgreSQL Connection String (URI)
           </label>
           <input
+            id="db-postgres-url"
             type="text"
             required
             value={postgresUrl}

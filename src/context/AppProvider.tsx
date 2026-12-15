@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { Caller, CallRecord, Specialist, FilterState, EmailNotification } from "../types";
 import { AppContext } from "./context";
 import {
@@ -10,7 +10,7 @@ import {
   clearSession,
   searchCallers,
 } from "../services/storage";
-import { api, getStoredToken } from "../services/api";
+import { api } from "../services/api";
 import { useAppPreferences, useAppSync } from "./appHooks";
 import { useAppMutations, isReferredToSpecialist } from "./appMutations";
 
@@ -20,8 +20,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [specialists, setSpecialists] = useState<Specialist[]>(() => loadSpecialists());
   const [currentSpecialist, setCurrentSpecialist] = useState<Specialist | null>(() => {
     const sessionId = loadSessionSpecialistId();
-    const token = getStoredToken();
-    if (!sessionId || !token) return null;
+    if (!sessionId) return null;
     return loadSpecialists().find((s) => s.id === sessionId) ?? null;
   });
 
@@ -55,18 +54,79 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentSpecialistRef,
     selectedCallerRef,
     broadcast,
-    syncData,
     livePresenceSpecialist,
     liveNotification,
     dismissNotification,
   } = useAppSync({
     currentSpecialist,
     selectedCaller,
-    setCurrentSpecialist,
     setCallers,
     setRecords,
-    setSpecialists,
   });
+
+  const syncData = useCallback(async (hasAuthSession = false) => {
+    try {
+      const isAuthenticated = hasAuthSession || Boolean(loadSessionSpecialistId());
+      if (isAuthenticated) {
+        const [fetchedSpecs, fetchedCallers, fetchedRecords] = await Promise.all([
+          api.specialists.getAll().catch(() => null),
+          api.callers.getAll().catch(() => null),
+          api.records.getAll().catch(() => null),
+        ]);
+        if (fetchedSpecs && fetchedSpecs.length > 0) setSpecialists(fetchedSpecs);
+        if (fetchedCallers) setCallers(fetchedCallers);
+        if (fetchedRecords) setRecords(fetchedRecords);
+      } else {
+        const fetchedSpecs = await api.specialists.getAll().catch(() => null);
+        if (fetchedSpecs && fetchedSpecs.length > 0) setSpecialists(fetchedSpecs);
+      }
+    } catch (err) {
+      console.warn("Backend sync warning, fallback to storage:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function initData() {
+      try {
+        const sessionId = loadSessionSpecialistId();
+        let authenticated = Boolean(sessionId);
+        if (sessionId) {
+          try {
+            const me = await api.auth.me();
+            if (me?.user && isMounted) {
+              setCurrentSpecialist(me.user);
+              saveSessionSpecialistId(me.user.id);
+              authenticated = true;
+            } else if (me === null) {
+              clearSession();
+              authenticated = false;
+              if (isMounted) setCurrentSpecialist(null);
+            }
+          } catch (err) {
+            console.warn("Backend unavailable for auth check, maintaining cached session:", err);
+            if (isMounted) {
+              const spec = loadSpecialists().find((s) => s.id === sessionId);
+              if (spec) {
+                setCurrentSpecialist(spec);
+                authenticated = true;
+              }
+            }
+          }
+        } else {
+          clearSession();
+          if (isMounted) setCurrentSpecialist(null);
+        }
+        await syncData(authenticated);
+      } catch (err) {
+        console.warn("Backend sync failed on init, using local storage:", err);
+      }
+    }
+    initData();
+    return () => {
+      isMounted = false;
+    };
+  }, [syncData]);
 
   const mutations = useAppMutations({
     callers,
@@ -124,12 +184,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     for (const spec of specialists) map.set(spec.id, []);
     for (const rec of records) {
       if (rec.referredSpecialistId && map.has(rec.referredSpecialistId)) {
-        map.get(rec.referredSpecialistId)!.push(rec);
+        map.get(rec.referredSpecialistId)?.push(rec);
       } else if (!rec.referredSpecialistId && rec.referredTo) {
         for (const spec of specialists) {
           const specLastName = spec.name.split(" ").pop()?.toLowerCase();
           if (specLastName && rec.referredTo.toLowerCase().includes(specLastName)) {
-            map.get(spec.id)!.push(rec);
+            map.get(spec.id)?.push(rec);
             break;
           }
         }

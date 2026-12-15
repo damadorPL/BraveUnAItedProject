@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useId, useState, useRef, useEffect } from "react";
 import { Attachment } from "../types";
 import { ConfirmModal } from "./ConfirmModal";
 import {
@@ -20,7 +20,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { formatFileSize } from "../utils/fileUtils";
-import { api, getStoredToken } from "../services/api";
+import { api } from "../services/api";
 
 interface Props {
   attachments: Attachment[];
@@ -103,6 +103,27 @@ function decodeBase64ToBuffer(dataUrl: string): ArrayBuffer {
   return bytes.buffer;
 }
 
+async function loadExcelPreviewData(
+  attachment: Attachment,
+  signal: AbortSignal
+): Promise<{ headers: string[]; rows: any[][] } | null> {
+  let input: ArrayBuffer | null = null;
+  if (attachment.url) {
+    const blob = await api.attachments.fetchBlob(attachment, { signal });
+    input = await blob.arrayBuffer();
+  } else if (attachment.dataUrl?.includes("base64,")) {
+    input = decodeBase64ToBuffer(attachment.dataUrl);
+  }
+
+  if (signal.aborted || !input) return null;
+
+  const { readSpreadsheetRows } = await import("../utils/spreadsheetUtils");
+  const data = await readSpreadsheetRows(input, attachment.name);
+  if (signal.aborted || data.length === 0) return null;
+
+  return { headers: data[0].map(String), rows: data.slice(1, 15) };
+}
+
 function useAttachmentPreview(previewAttachment: Attachment | null) {
   const [excelPreviewData, setExcelPreviewData] = useState<{ headers: string[]; rows: any[][] } | null>(null);
   const [loadedBlobUrl, setLoadedBlobUrl] = useState<string | null>(null);
@@ -111,61 +132,48 @@ function useAttachmentPreview(previewAttachment: Attachment | null) {
     if (!previewAttachment || previewAttachment.type === "excel" || previewAttachment.dataUrl) {
       return;
     }
-    let isCancelled = false;
-    let localUrl: string | null = null;
+    const controller = new AbortController();
+    let objectUrl: string | null = null;
 
     api.attachments
-      .fetchBlob(previewAttachment)
+      .fetchBlob(previewAttachment, { signal: controller.signal })
       .then((blob) => {
-        if (!isCancelled) {
-          localUrl = URL.createObjectURL(blob);
-          setLoadedBlobUrl(localUrl);
-        }
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setLoadedBlobUrl(objectUrl);
       })
       .catch((err) => {
-        console.warn("Could not fetch attachment blob for preview:", err);
+        if (!controller.signal.aborted) {
+          console.warn("Could not fetch attachment blob for preview:", err);
+        }
       });
 
     return () => {
-      isCancelled = true;
-      if (localUrl) URL.revokeObjectURL(localUrl);
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      setLoadedBlobUrl(null);
     };
   }, [previewAttachment]);
 
   useEffect(() => {
-    if (previewAttachment?.type !== "excel") return;
-    let isCancelled = false;
-
-    async function loadExcelPreview() {
-      try {
-        let input: ArrayBuffer | null = null;
-        if (previewAttachment?.url) {
-          const token = getStoredToken();
-          const res = await fetch(previewAttachment.url, {
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-          });
-          if (res.ok) input = await res.arrayBuffer();
-        } else if (previewAttachment?.dataUrl?.includes("base64,")) {
-          input = decodeBase64ToBuffer(previewAttachment.dataUrl);
-        }
-
-        if (input) {
-          const { readSpreadsheetRows } = await import("../utils/spreadsheetUtils");
-          const data = await readSpreadsheetRows(input, previewAttachment?.name);
-          if (!isCancelled && data.length > 0) {
-            setExcelPreviewData({ headers: data[0].map(String), rows: data.slice(1, 15) });
-            return;
-          }
-        }
-      } catch (err) {
-        console.warn("Could not parse excel data:", err);
-      }
-      if (!isCancelled) setExcelPreviewData(null);
+    if (previewAttachment?.type !== "excel") {
+      return;
     }
+    const controller = new AbortController();
 
-    loadExcelPreview();
+    void loadExcelPreviewData(previewAttachment, controller.signal)
+      .then((parsed) => {
+        if (!controller.signal.aborted) setExcelPreviewData(parsed);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          console.warn("Could not parse excel data:", err);
+          setExcelPreviewData(null);
+        }
+      });
+
     return () => {
-      isCancelled = true;
+      controller.abort();
       setExcelPreviewData(null);
     };
   }, [previewAttachment]);
@@ -189,11 +197,12 @@ const AttachmentCard: React.FC<AttachmentCardProps> = ({
   onDownload,
   onRemove,
 }) => (
-  <div
-    onClick={() => onPreview(att)}
-    className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] hover:border-[#FFB200] dark:hover:border-[#FFB200] rounded-2xl p-3 shadow-xs hover:shadow-sm transition-all flex items-start justify-between gap-2.5 cursor-pointer group"
-  >
-    <div className="flex items-start space-x-2.5 min-w-0">
+  <div className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] hover:border-[#FFB200] dark:hover:border-[#FFB200] rounded-2xl p-3 shadow-xs hover:shadow-sm transition-[border-color,box-shadow] flex items-start justify-between gap-2.5 group">
+    <button
+      type="button"
+      onClick={() => onPreview(att)}
+      className="flex items-start space-x-2.5 min-w-0 flex-1 text-left cursor-pointer"
+    >
       <div className="p-2 bg-slate-50 dark:bg-[#141312] rounded-xl shrink-0 group-hover:scale-105 transition-transform border border-slate-100 dark:border-[#2C2927]">
         {getAttachmentIcon(att.type)}
       </div>
@@ -220,15 +229,12 @@ const AttachmentCard: React.FC<AttachmentCardProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </button>
 
     <div className="flex items-center space-x-1 shrink-0">
       <button
         type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onPreview(att);
-        }}
+        onClick={() => onPreview(att)}
         className="p-1.5 text-slate-400 hover:text-[#FFB200] hover:bg-slate-100 dark:hover:bg-[#2A2724] rounded-lg transition-colors cursor-pointer"
         title="Otwórz podgląd dokumentu"
       >
@@ -372,6 +378,7 @@ const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
               <iframe
                 src={activePreviewUrl}
                 title={previewAttachment.name}
+                sandbox=""
                 className="w-full h-[60vh] rounded-2xl border border-slate-200 dark:border-[#383431] shadow-sm bg-white dark:bg-[#1E1C1A]"
               />
             ) : (
@@ -429,8 +436,8 @@ const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-900 dark:bg-[#141312] text-white text-[11px] font-bold">
-                      {excelPreviewData.headers.map((h, i) => (
-                        <th key={i} className="py-2.5 px-3 border-r border-slate-800 dark:border-[#2C2927] last:border-r-0">
+                      {excelPreviewData.headers.map((h, colIdx) => (
+                        <th key={`${h || "col"}-${colIdx}`} className="py-2.5 px-3 border-r border-slate-800 dark:border-[#2C2927] last:border-r-0">
                           {h}
                         </th>
                       ))}
@@ -518,6 +525,7 @@ export const AttachmentsManager: React.FC<Props> = ({
   const [uploadDescription, setUploadDescription] = useState("");
   const [zoomLevel, setZoomLevel] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const descriptionInputId = useId();
 
   const { activePreviewUrl, excelPreviewData } = useAttachmentPreview(previewAttachment);
 
@@ -525,11 +533,10 @@ export const AttachmentsManager: React.FC<Props> = ({
     if (!files || files.length === 0) return;
     setIsUploading(true);
     try {
-      const newAtts: Attachment[] = [];
       const descriptionToSend = uploadDescription.trim() || undefined;
-      for (let i = 0; i < files.length; i++) {
-        newAtts.push(await api.attachments.upload(files[i], specialistName, descriptionToSend));
-      }
+      const newAtts = await Promise.all(
+        Array.from(files, (file) => api.attachments.upload(file, specialistName, descriptionToSend))
+      );
       onChange([...attachments, ...newAtts]);
       setUploadDescription("");
     } catch (err) {
@@ -610,8 +617,15 @@ export const AttachmentsManager: React.FC<Props> = ({
 
           {!readOnly && (
             <div className="space-y-2">
+              <label
+                htmlFor={descriptionInputId}
+                className="block text-[11px] font-bold text-slate-700 dark:text-slate-300"
+              >
+                Opis załącznika (opcjonalnie)
+              </label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <input
+                  id={descriptionInputId}
                   type="text"
                   value={uploadDescription}
                   onChange={(e) => setUploadDescription(e.target.value)}
@@ -630,6 +644,8 @@ export const AttachmentsManager: React.FC<Props> = ({
               </div>
 
               <div
+                role="button"
+                tabIndex={0}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setIsDragging(true);
@@ -641,7 +657,13 @@ export const AttachmentsManager: React.FC<Props> = ({
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all ${
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-[border-color,box-shadow] ${
                   isDragging
                     ? "border-[#FFB200] bg-[#FFB200]/10 scale-[0.99]"
                     : "border-slate-200 dark:border-[#383431] hover:border-[#FFB200] bg-slate-50/50 dark:bg-[#141312] hover:bg-[#FFB200]/5"

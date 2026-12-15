@@ -15,7 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { SpecialistAvatar } from "./SpecialistAvatar";
-import type { ConfirmModalConfig } from "./AdminMergeContactsTab";
+import type { ConfirmModalConfig } from "../utils/adminMergeUtils";
 
 const ALLOWED_EMAIL_DOMAIN = "synapsis.org.pl";
 
@@ -171,10 +171,11 @@ const AdminSpecialistForm: React.FC<AdminSpecialistFormProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="admin-spec-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Imię i nazwisko (np. mgr Tomasz Lewandowski) *
           </label>
           <input
+            id="admin-spec-name"
             type="text"
             required
             value={specName}
@@ -185,10 +186,11 @@ const AdminSpecialistForm: React.FC<AdminSpecialistFormProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="admin-spec-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Adres e-mail (do powiadomień) *
           </label>
           <input
+            id="admin-spec-email"
             type="email"
             required
             value={specEmail}
@@ -217,8 +219,9 @@ const AdminSpecialistForm: React.FC<AdminSpecialistFormProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tytuł</label>
+          <label htmlFor="admin-spec-title" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tytuł</label>
           <input
+            id="admin-spec-title"
             type="text"
             value={specTitle}
             onChange={(e) => onTitleChange(e.target.value)}
@@ -228,8 +231,9 @@ const AdminSpecialistForm: React.FC<AdminSpecialistFormProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Rola / Specjalizacja</label>
+          <label htmlFor="admin-spec-role" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Rola / Specjalizacja</label>
           <input
+            id="admin-spec-role"
             type="text"
             value={specRole}
             onChange={(e) => onRoleChange(e.target.value)}

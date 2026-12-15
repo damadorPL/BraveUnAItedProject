@@ -30,7 +30,7 @@ export const AdminReportsTab: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsExportModalOpen(true)}
-          className="flex items-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-bold text-xs shadow-xs hover:shadow transition-all cursor-pointer shrink-0 self-start sm:self-auto"
+          className="flex items-center space-x-2 px-4 py-2.5 bg-[#FFB200] hover:bg-[#E5A000] text-[#2D2A28] rounded-xl font-bold text-xs shadow-xs hover:shadow transition-[background-color,box-shadow] cursor-pointer shrink-0 self-start sm:self-auto"
         >
           <FileSpreadsheet className="w-4 h-4" />
           <span>Generuj i eksportuj raport (Excel / CSV)</span>

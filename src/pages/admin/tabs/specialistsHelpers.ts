@@ -63,7 +63,7 @@ export function getDeleteDisabledTitle(spec: Specialist, currentSpecialistId: st
   return "Usuń konto specjalisty";
 }
 
-export function filterSpecialists(
+function filterSpecialists(
   specialists: Specialist[],
   searchQuery: string,
   filterRole: "all" | "admin" | "consultant",
@@ -88,7 +88,7 @@ export function filterSpecialists(
   });
 }
 
-export function sortSpecialists(
+function sortSpecialists(
   specialists: Specialist[],
   sortField: SortField,
   sortDirection: SortDirection

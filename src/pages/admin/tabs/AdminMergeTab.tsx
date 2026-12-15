@@ -101,10 +101,11 @@ const MergeCallerSelectorCard: React.FC<MergeCallerSelectorCardProps> = ({
 
         <div className="mt-2 space-y-1 max-h-48 overflow-y-auto pr-1">
           {filteredCallers.map((c) => (
-            <div
+            <button
               key={c.id}
+              type="button"
               onClick={() => onSelectCaller(c.id)}
-              className={`p-2 rounded-xl text-xs flex items-center justify-between cursor-pointer transition-colors ${
+              className={`w-full text-left p-2 rounded-xl text-xs flex items-center justify-between cursor-pointer transition-colors ${
                 selectedCallerId === c.id ? selectedRowClass : "hover:bg-slate-50 dark:hover:bg-[#282522] text-slate-700 dark:text-slate-300"
               }`}
             >
@@ -113,7 +114,7 @@ const MergeCallerSelectorCard: React.FC<MergeCallerSelectorCardProps> = ({
                 <span className="text-[11px] text-slate-500 ml-2 font-mono">{c.phoneNumber}</span>
               </div>
               <span className="text-[10px] text-slate-400">{c.city}</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>

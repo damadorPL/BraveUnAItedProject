@@ -23,11 +23,11 @@ Projekt realizuje pełną piramidę testów:
 ## 🚀 2. Testy jednostkowe i integracyjne (Vitest i Supertest)
 
 * **Polecenie**: `npm test`
-* **Liczba testów**: **155 testów w 24 plikach** (100% pass, czas wykonania: ~1.1s).
+* **Liczba testów**: **182 testy w 26 plikach** (100% pass, czas wykonania: ~0.9s).
 
 ### Zakres pokrycia:
 1. **Autoryzacja i sesje JWT (`server/server.test.ts`, `src/services/auth.test.ts`)**:
-   * Podpisywanie tokenów HMAC-SHA256, weryfikacja uprawnień `requireAdmin`, obsługa wygasłych tokenów i kodów 401/403.
+   * Podpisywanie tokenów HMAC-SHA256, uwierzytelnianie ciasteczkiem `HttpOnly` i czyszczenie sesji przy `POST /api/auth/logout`, weryfikacja uprawnień `requireAdmin`, obsługa wygasłych tokenów i kodów 401/403.
 2. **Magazyn załączników (`server/attachments.test.ts`)**:
    * Upload `multipart/form-data`, bezpieczny streaming plików, kontrola typów MIME i fizyczne usuwanie z dysku.
 3. **Bazy danych i adaptery (`server/postgresAdapter.test.ts`, `server/drizzle.test.ts`, `server/zod.test.ts`)**:
@@ -63,7 +63,7 @@ Projekt realizuje pełną piramidę testów:
 
 | Polecenie | Cel |
 | :--- | :--- |
-| `npm test` | Uruchomienie wszystkich 155 testów jednostkowych i integracyjnych Vitest |
+| `npm test` | Uruchomienie wszystkich 182 testów jednostkowych i integracyjnych Vitest |
 | `npm run test:e2e` | Uruchomienie testów funkcjonalnych E2E w przeglądarce Playwright |
 | `npm run lint` | Weryfikacja jakości kodu za pomocą OxLint |
 | `npm run build` | Kompilacja produkcyjna frontendu i backendu |

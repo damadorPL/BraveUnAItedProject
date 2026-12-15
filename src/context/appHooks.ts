@@ -1,14 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Caller, CallRecord, Specialist, SyncMessage } from "../types";
-import {
-  loadCallers,
-  loadRecords,
-  loadSpecialists,
-  loadSessionSpecialistId,
-  saveSessionSpecialistId,
-  clearSession,
-} from "../services/storage";
-import { api, getStoredToken, setStoredToken } from "../services/api";
+import { loadCallers, loadRecords } from "../services/storage";
 
 const SYNC_CHANNEL_NAME = "unaited_call_history_sync_v1";
 
@@ -58,19 +50,15 @@ export function useAppPreferences() {
 interface UseAppSyncParams {
   currentSpecialist: Specialist | null;
   selectedCaller: Caller | null;
-  setCurrentSpecialist: React.Dispatch<React.SetStateAction<Specialist | null>>;
   setCallers: React.Dispatch<React.SetStateAction<Caller[]>>;
   setRecords: React.Dispatch<React.SetStateAction<CallRecord[]>>;
-  setSpecialists: React.Dispatch<React.SetStateAction<Specialist[]>>;
 }
 
 export function useAppSync({
   currentSpecialist,
   selectedCaller,
-  setCurrentSpecialist,
   setCallers,
   setRecords,
-  setSpecialists,
 }: UseAppSyncParams) {
   const [livePresenceSpecialist, setLivePresenceSpecialist] = useState<string | null>(null);
   const [liveNotification, setLiveNotification] = useState<string | null>(null);
@@ -146,82 +134,12 @@ export function useAppSync({
     }
   }, [selectedCaller, broadcast]);
 
-  const syncData = useCallback(
-    async (hasAuthToken = false) => {
-      try {
-        const isAuthenticated = hasAuthToken || Boolean(getStoredToken());
-        if (isAuthenticated) {
-          const [fetchedSpecs, fetchedCallers, fetchedRecords] = await Promise.all([
-            api.specialists.getAll().catch(() => null),
-            api.callers.getAll().catch(() => null),
-            api.records.getAll().catch(() => null),
-          ]);
-          if (fetchedSpecs && fetchedSpecs.length > 0) setSpecialists(fetchedSpecs);
-          if (fetchedCallers) setCallers(fetchedCallers);
-          if (fetchedRecords) setRecords(fetchedRecords);
-        } else {
-          const fetchedSpecs = await api.specialists.getAll().catch(() => null);
-          if (fetchedSpecs && fetchedSpecs.length > 0) setSpecialists(fetchedSpecs);
-        }
-      } catch (err) {
-        console.warn("Backend sync warning, fallback to storage:", err);
-      }
-    },
-    [setCallers, setRecords, setSpecialists]
-  );
-
-  useEffect(() => {
-    let isMounted = true;
-    async function initData() {
-      try {
-        const token = getStoredToken();
-        const sessionId = loadSessionSpecialistId();
-        let authenticated = Boolean(token && sessionId);
-        if (token) {
-          try {
-            const me = await api.auth.me();
-            if (me?.user && isMounted) {
-              setCurrentSpecialist(me.user);
-              saveSessionSpecialistId(me.user.id);
-              authenticated = true;
-            } else if (me === null) {
-              setStoredToken(null);
-              clearSession();
-              authenticated = false;
-              if (isMounted) setCurrentSpecialist(null);
-            }
-          } catch (err) {
-            console.warn("Backend unavailable for auth check, maintaining cached session:", err);
-            if (sessionId && isMounted) {
-              const spec = loadSpecialists().find((s) => s.id === sessionId);
-              if (spec) {
-                setCurrentSpecialist(spec);
-                authenticated = true;
-              }
-            }
-          }
-        } else {
-          clearSession();
-          if (isMounted) setCurrentSpecialist(null);
-        }
-        await syncData(authenticated);
-      } catch (err) {
-        console.warn("Backend sync failed on init, using local storage:", err);
-      }
-    }
-    initData();
-    return () => {
-      isMounted = false;
-    };
-  }, [syncData, setCurrentSpecialist]);
-
   const dismissNotification = useCallback(() => setLiveNotification(null), []);
 
   return {
     currentSpecialistRef,
     selectedCallerRef,
     broadcast,
-    syncData,
     livePresenceSpecialist,
     liveNotification,
     dismissNotification,
