@@ -19,6 +19,18 @@ import { staticLimiter } from "./middleware/rateLimit.js";
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+/**
+ * Resolves the Express `trust proxy` hop count from `TRUST_PROXY`.
+ * Defaults to `1` for single reverse-proxy deployments (e.g. Coolify/Traefik).
+ */
+export function resolveTrustProxy(trustProxyEnv = process.env.TRUST_PROXY): number {
+  const trimmed = trustProxyEnv?.trim();
+  if (trimmed && /^\d+$/.test(trimmed)) {
+    return Number.parseInt(trimmed, 10);
+  }
+  return 1;
+}
+
 const DEFAULT_DEV_CORS_ORIGINS = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
@@ -60,6 +72,7 @@ export function resolveCorsOrigins(
 }
 
 // Middleware
+app.set("trust proxy", resolveTrustProxy());
 app.use(cors({ origin: resolveCorsOrigins(), credentials: true }));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));

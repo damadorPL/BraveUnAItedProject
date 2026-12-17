@@ -15,6 +15,7 @@ services:
       - ATTACHMENTS_DIR=/app/data/uploads/attachments
       - JWT_SECRET=${JWT_SECRET:-synapsis-jwt-production-secret}
       - CORS_ORIGIN=${CORS_ORIGIN:-}
+      - TRUST_PROXY=${TRUST_PROXY:-1}
     volumes:
       # Persistent volume managed by Coolify - saves SQLite database and uploaded attachments
       - synapsis_storage:/app/data

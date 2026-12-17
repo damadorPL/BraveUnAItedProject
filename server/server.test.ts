@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
-import app, { resolveCorsOrigins } from "./index.js";
+import app, { resolveCorsOrigins, resolveTrustProxy } from "./index.js";
 import { dbManager } from "./db/index.js";
 import { generateJWT } from "./middleware/auth.js";
 import path from "path";
@@ -72,6 +72,30 @@ describe("Backend Server & JWT Auth Test Suite", () => {
 
     it("returns false in production when all configured CORS_ORIGIN entries are invalid", () => {
       expect(resolveCorsOrigins("*, null", "production")).toBe(false);
+    });
+  });
+
+  describe("Trust Proxy Configuration", () => {
+    it("sets trust proxy to 1 by default on the Express app", () => {
+      expect(app.get("trust proxy")).toBe(1);
+    });
+
+    it("resolves valid hop counts and falls back to 1 on invalid values", () => {
+      expect(resolveTrustProxy(undefined)).toBe(1);
+      expect(resolveTrustProxy("0")).toBe(0);
+      expect(resolveTrustProxy("2")).toBe(2);
+      expect(resolveTrustProxy("true")).toBe(1);
+      expect(resolveTrustProxy("-1")).toBe(1);
+      expect(resolveTrustProxy("1abc")).toBe(1);
+    });
+
+    it("accepts proxied requests with X-Forwarded-For cleanly", async () => {
+      const res = await request(app)
+        .get("/api/auth/specialists")
+        .set("X-Forwarded-For", "203.0.113.10");
+
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body)).toBe(true);
     });
   });
 
