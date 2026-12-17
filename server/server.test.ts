@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
-import app from "./index.js";
+import app, { resolveCorsOrigins } from "./index.js";
 import { dbManager } from "./db/index.js";
 import { generateJWT } from "./middleware/auth.js";
 import path from "path";
@@ -35,6 +35,44 @@ describe("Backend Server & JWT Auth Test Suite", () => {
     expect(res.status).toBe(200);
     expect(res.body.status).toBe("ok");
     expect(res.body.databaseOk).toBe(true);
+  });
+
+  describe("CORS Configuration", () => {
+    it("allows configured dev origin with credentials", async () => {
+      const res = await request(app)
+        .get("/api/health")
+        .set("Origin", "http://localhost:5173");
+
+      expect(res.status).toBe(200);
+      expect(res.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+      expect(res.headers["access-control-allow-credentials"]).toBe("true");
+    });
+
+    it("does not reflect untrusted origins", async () => {
+      const res = await request(app)
+        .get("/api/health")
+        .set("Origin", "https://evil.example.com");
+
+      expect(res.status).toBe(200);
+      expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+    });
+
+    it("disables cross-origin access in production when CORS_ORIGIN is unset", () => {
+      expect(resolveCorsOrigins(undefined, "production")).toBe(false);
+    });
+
+    it("normalizes and deduplicates valid origins while ignoring invalid entries", () => {
+      expect(
+        resolveCorsOrigins(
+          "*, null, javascript:alert(1), https://app.synapsis.org.pl/, https://app.synapsis.org.pl",
+          "production",
+        ),
+      ).toEqual(["https://app.synapsis.org.pl"]);
+    });
+
+    it("returns false in production when all configured CORS_ORIGIN entries are invalid", () => {
+      expect(resolveCorsOrigins("*, null", "production")).toBe(false);
+    });
   });
 
   describe("Authentication & JWT", () => {

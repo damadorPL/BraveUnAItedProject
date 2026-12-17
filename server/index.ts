@@ -19,8 +19,48 @@ import { staticLimiter } from "./middleware/rateLimit.js";
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+const DEFAULT_DEV_CORS_ORIGINS = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:4173",
+  "http://127.0.0.1:4173",
+  "http://localhost:3001",
+  "http://127.0.0.1:3001",
+];
+
+/**
+ * Resolves the allowlisted CORS origins from `CORS_ORIGIN`, falling back to
+ * explicit localhost dev origins outside production or `false` (same-origin only) in production.
+ */
+export function resolveCorsOrigins(
+  corsOriginEnv = process.env.CORS_ORIGIN,
+  nodeEnv = process.env.NODE_ENV,
+): string[] | false {
+  const configured = (corsOriginEnv || "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .flatMap((entry) => {
+      try {
+        const parsed = new URL(entry);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return [parsed.origin];
+        }
+      } catch {
+        // Ignore invalid origin entries (including "*", "null", etc.)
+      }
+      return [];
+    });
+
+  if (configured.length > 0) {
+    return Array.from(new Set(configured));
+  }
+
+  return nodeEnv === "production" ? false : DEFAULT_DEV_CORS_ORIGINS;
+}
+
 // Middleware
-app.use(cors({ origin: true, credentials: true }));
+app.use(cors({ origin: resolveCorsOrigins(), credentials: true }));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
