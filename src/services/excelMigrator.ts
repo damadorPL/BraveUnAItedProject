@@ -210,7 +210,14 @@ export async function downloadExcelTemplate(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 function sanitizeCell(value: unknown, maxLength: number = MAX_CELL_LENGTH): string {
-  let s = typeof value === "string" ? value : value == null ? "" : String(value);
+  let s =
+    typeof value === "string"
+      ? value
+      : typeof value === "number" || typeof value === "boolean" || typeof value === "bigint"
+        ? String(value)
+        : value instanceof Date && !isNaN(value.getTime())
+          ? value.toISOString()
+          : "";
   // eslint-disable-next-line no-control-regex
   s = s.replace(/[\u0000-\u001F\u007F]/g, " ");
   // Neutralize spreadsheet formula injection (=, +, @ at cell start)

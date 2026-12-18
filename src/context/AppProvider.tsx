@@ -122,7 +122,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         console.warn("Backend sync failed on init, using local storage:", err);
       }
     }
-    initData();
+    void initData();
     return () => {
       isMounted = false;
     };
@@ -149,7 +149,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (specialist: Specialist) => {
       setCurrentSpecialist(specialist);
       saveSessionSpecialistId(specialist.id);
-      syncData(true);
+      void syncData(true);
     },
     [syncData]
   );

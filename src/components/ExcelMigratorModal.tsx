@@ -258,7 +258,7 @@ export const ExcelMigratorModal: React.FC = () => {
     e.preventDefault();
     setDragActive(false);
     if (e.dataTransfer.files?.[0]) {
-      handleFile(e.dataTransfer.files[0]);
+      void handleFile(e.dataTransfer.files[0]);
     }
   };
 
@@ -370,7 +370,7 @@ export const ExcelMigratorModal: React.FC = () => {
                   accept=".xlsx, .xls, .csv"
                   className="hidden"
                   onChange={(e) => {
-                    if (e.target.files?.[0]) handleFile(e.target.files[0]);
+                    if (e.target.files?.[0]) void handleFile(e.target.files[0]);
                   }}
                 />
                 <Upload className="w-10 h-10 text-amber-600 dark:text-[#FFB200] mx-auto mb-2" />

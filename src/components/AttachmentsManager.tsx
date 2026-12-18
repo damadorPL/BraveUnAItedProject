@@ -506,7 +506,7 @@ const AttachmentPreviewModal: React.FC<AttachmentPreviewModalProps> = ({
 );
 
 export const AttachmentsManager: React.FC<Props> = ({
-  attachments = [],
+  attachments,
   onChange,
   specialistName,
   title = "Załączniki i dokumentacja",
@@ -654,7 +654,7 @@ export const AttachmentsManager: React.FC<Props> = ({
                 onDrop={(e) => {
                   e.preventDefault();
                   setIsDragging(false);
-                  handleFiles(e.dataTransfer.files);
+                  void handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
                 onKeyDown={(e) => {

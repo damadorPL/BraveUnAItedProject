@@ -179,7 +179,7 @@ export const AdminImportTab: React.FC = () => {
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragActive(false);
-    if (e.dataTransfer.files?.[0]) handleFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files?.[0]) void handleFile(e.dataTransfer.files[0]);
   };
 
   const handleApply = () => {
@@ -281,7 +281,7 @@ export const AdminImportTab: React.FC = () => {
               accept=".xlsx, .xls, .csv"
               className="hidden"
               onChange={(e) => {
-                if (e.target.files?.[0]) handleFile(e.target.files[0]);
+                if (e.target.files?.[0]) void handleFile(e.target.files[0]);
               }}
             />
 

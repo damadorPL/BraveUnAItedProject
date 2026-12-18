@@ -62,13 +62,13 @@ export const CallerDisambiguation: React.FC<Props> = ({ callers }) => {
               tabIndex={0}
               onClick={() => {
                 setSelectedCaller(caller);
-                navigate(`/callers/${caller.id}`);
+                void navigate(`/callers/${caller.id}`);
               }}
               onKeyDown={(e) => {
                 if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                   e.preventDefault();
                   setSelectedCaller(caller);
-                  navigate(`/callers/${caller.id}`);
+                  void navigate(`/callers/${caller.id}`);
                 }
               }}
               className="bg-white dark:bg-[#1E1C1A] border border-slate-200 dark:border-[#383431] hover:border-[#FFB200] dark:hover:border-[#FFB200] rounded-3xl p-5 shadow-xs hover:shadow-md transition-[border-color,box-shadow] cursor-pointer flex flex-col justify-between group"

@@ -323,7 +323,7 @@ export const AdminDatabaseTab: React.FC = () => {
         }
       } catch {}
     }
-    loadConfig();
+    void loadConfig();
     return () => {
       isMounted = false;
     };

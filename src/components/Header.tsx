@@ -438,14 +438,14 @@ export const Header: React.FC = () => {
     setSelectedCaller(null);
     setActiveTab(tab);
     setIsMobileMenuOpen(false);
-    if (tab === "SEARCH") navigate("/search");
-    else if (tab === "ALL_RECORDS") navigate("/records");
-    else if (tab === "STATS") navigate("/stats");
+    if (tab === "SEARCH") void navigate("/search");
+    else if (tab === "ALL_RECORDS") void navigate("/records");
+    else if (tab === "STATS") void navigate("/stats");
   };
 
   const handleAdminClick = () => {
     setIsMobileMenuOpen(false);
-    navigate("/admin");
+    void navigate("/admin");
   };
 
   useEffect(() => {

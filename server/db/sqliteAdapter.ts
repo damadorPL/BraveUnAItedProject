@@ -410,7 +410,7 @@ export class SQLiteAdapter implements DatabaseAdapter {
     return caller;
   }
 
-  async updateCaller(caller: Caller): Promise<Caller> {
+  private updateCallerSync(caller: Caller): void {
     if (!this.db) throw new Error("DB not open");
     const stmt = this.db.prepare(`
       UPDATE callers SET
@@ -441,13 +441,21 @@ export class SQLiteAdapter implements DatabaseAdapter {
       attachments: JSON.stringify(caller.attachments || []),
       updatedAt: new Date().toISOString(),
     });
+  }
+
+  private deleteCallerSync(id: string): boolean {
+    if (!this.db) throw new Error("DB not open");
+    const res = this.db.prepare("DELETE FROM callers WHERE id = ?").run(id);
+    return res.changes > 0;
+  }
+
+  async updateCaller(caller: Caller): Promise<Caller> {
+    this.updateCallerSync(caller);
     return (await this.getCallerById(caller.id)) || caller;
   }
 
   async deleteCaller(id: string): Promise<boolean> {
-    if (!this.db) throw new Error("DB not open");
-    const res = this.db.prepare("DELETE FROM callers WHERE id = ?").run(id);
-    return res.changes > 0;
+    return this.deleteCallerSync(id);
   }
 
   // Records
@@ -781,10 +789,10 @@ export class SQLiteAdapter implements DatabaseAdapter {
       recordCount = res.changes;
 
       // 2. Update target caller data
-      this.updateCaller(mergedCallerData);
+      this.updateCallerSync(mergedCallerData);
 
       // 3. Delete source caller
-      this.deleteCaller(sourceCallerId);
+      this.deleteCallerSync(sourceCallerId);
     });
 
     transaction();

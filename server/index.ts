@@ -143,7 +143,7 @@ async function startServer() {
 
 // Only start when run directly
 if (process.env.NODE_ENV !== "test") {
-  startServer();
+  void startServer();
 }
 
 export default app;

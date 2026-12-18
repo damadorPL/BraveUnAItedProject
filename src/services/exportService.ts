@@ -218,7 +218,7 @@ export function buildCsvContent(rows: ExportRow[]): string {
   const csvRows: string[] = [];
 
   // Protect against CSV/formula injection: prefix with single quote if starts with formula trigger.
-  const quote = (value: unknown): string => {
+  const quote = (value: string | number | null | undefined): string => {
     let str = String(value ?? "");
     if (/^[=+\-@\t\r]/.test(str)) {
       str = "'" + str;

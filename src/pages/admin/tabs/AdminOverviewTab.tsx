@@ -118,7 +118,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({ onSelectTab 
         }
       }
     }
-    loadStats();
+    void loadStats();
     return () => {
       isMounted = false;
     };

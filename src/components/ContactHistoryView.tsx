@@ -583,7 +583,7 @@ export const ContactHistoryView: React.FC<Props> = ({ caller }) => {
 
   const handleBack = () => {
     setSelectedCaller(null);
-    navigate("/search");
+    void navigate("/search");
   };
 
   if (!caller) {

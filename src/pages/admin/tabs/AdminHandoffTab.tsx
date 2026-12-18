@@ -546,7 +546,7 @@ export const AdminHandoffTab: React.FC = () => {
     const caller = callersMap.get(callerId);
     if (caller) {
       setSelectedCaller(caller);
-      navigate(`/callers/${callerId}`);
+      void navigate(`/callers/${callerId}`);
     }
   };
 

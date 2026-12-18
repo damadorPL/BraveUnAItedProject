@@ -320,7 +320,7 @@ export const CallRecordsTable: React.FC = () => {
       updatedAt: rec.callDate || new Date().toISOString(),
     };
     setSelectedCaller(targetCaller);
-    navigate(`/callers/${targetCaller.id}`);
+    void navigate(`/callers/${targetCaller.id}`);
   };
 
   return (

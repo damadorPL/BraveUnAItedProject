@@ -137,7 +137,7 @@ export const LoginScreen: React.FC = () => {
       const response = await api.auth.login(email.trim(), password);
       setError(null);
       login(response.user);
-      navigate(resolvePostLoginPath(from, Boolean(response.user.isAdmin)), { replace: true });
+      void navigate(resolvePostLoginPath(from, Boolean(response.user.isAdmin)), { replace: true });
     } catch (err: any) {
       setError(err.message || "Nieprawidłowe dane logowania. Spróbuj ponownie.");
     }

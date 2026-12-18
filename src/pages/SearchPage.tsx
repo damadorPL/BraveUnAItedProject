@@ -366,7 +366,7 @@ export const SearchPage: React.FC = () => {
     const found = callersMap.get(callerId);
     if (found) {
       setSelectedCaller(found);
-      navigate(`/callers/${callerId}`);
+      void navigate(`/callers/${callerId}`);
     }
   };
 

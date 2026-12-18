@@ -266,7 +266,7 @@ export const ReferredCasesModal: React.FC<Props> = ({ isOpen, onClose }) => {
     if (caller) {
       setSelectedCaller(caller);
       onClose();
-      navigate(`/callers/${callerId}`);
+      void navigate(`/callers/${callerId}`);
     }
   };
 

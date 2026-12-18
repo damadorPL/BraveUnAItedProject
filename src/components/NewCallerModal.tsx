@@ -559,7 +559,7 @@ export const NewCallerModal: React.FC = () => {
     toast.success("Nowa kartoteka kontaktu została pomyślnie utworzona.");
     setSelectedCaller(createdCaller);
     setIsNewCallerModalOpen(false);
-    navigate(`/callers/${createdCaller.id}`);
+    void navigate(`/callers/${createdCaller.id}`);
 
     setFirstName("");
     setLastName("");
